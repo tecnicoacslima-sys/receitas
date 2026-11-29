@@ -127,6 +127,9 @@ form.reg .full{grid-column:1/-1}
 .msg{font-weight:700;color:var(--ok);margin-top:8px}
 .back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
 footer{text-align:center;padding:10px 16px 30px}
+.inicio{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 18px;padding:12px 26px;border-radius:20px;background:var(--crust);color:var(--crustInk);font-weight:700;text-decoration:none;font-size:16px}
+.inicio svg{width:40px;height:40px}
+.inicio:hover{background:#8c4a24}
 /* cabeçalho compacto na tela inicial */
 header.top.compacto{padding-top:14px;padding-bottom:14px}
 header.compacto h1{font-size:clamp(26px,5vw,34px)}
@@ -340,7 +343,7 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
   </div>
 </main>
 
-<footer id="rodape" class="hide"><button type="button" class="btn hide" id="instalar">Colocar ícone na tela inicial</button><br><span class="note" id="quemEntrou"></span><br><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
+<footer id="rodape" class="hide"><a href="#inicio" class="inicio hide" id="irInicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.8v-5.6h3.4v5.6h4.8V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Voltar ao início</a><br><button type="button" class="btn hide" id="instalar">Colocar ícone na tela inicial</button><br><span class="note" id="quemEntrou"></span><br><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
 
 <div id="cozinha" class="hide" role="dialog" aria-modal="true" aria-labelledby="czTit">
   <div class="czTop"><span id="czEtapa"></span><button type="button" class="btn2" id="czVerIng">Ingredientes</button><button type="button" class="czX" id="czSair">Sair</button></div>
@@ -682,7 +685,7 @@ $('heroBox').addEventListener('focusout',()=>heroPausa=false);
 let toqueX=null;
 $('heroBox').addEventListener('touchstart',e=>{toqueX=e.touches[0].clientX;heroPausa=true},{passive:true});
 $('heroBox').addEventListener('touchend',e=>{if(toqueX!=null){const dx=e.changedTouches[0].clientX-toqueX;if(Math.abs(dx)>50)heroVai(heroIdx+(dx<0?1:-1))}toqueX=null;setTimeout(()=>heroPausa=false,4000)});
-function telaInicial(sim){$('heroBox').classList.toggle('hide',!sim);document.querySelector('header.top').classList.toggle('compacto',sim)}
+function telaInicial(sim){$('heroBox').classList.toggle('hide',!sim);$('irInicio').classList.toggle('hide',sim);document.querySelector('header.top').classList.toggle('compacto',sim)}
 function mostrar(){
   $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
   $('quemEntrou').textContent=admin?'Você entrou como administrador.':'Você entrou com a senha da família.';
