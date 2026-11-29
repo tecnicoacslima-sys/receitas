@@ -106,6 +106,27 @@ form.reg .full{grid-column:1/-1}
 .msg{font-weight:700;color:var(--ok);margin-top:8px}
 .back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
 footer{text-align:center;padding:10px 16px 30px}
+/* modo cozinha */
+.comecar{width:100%;min-height:60px;font-size:21px;margin-top:14px}
+#cozinha{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.czTop{display:flex;gap:8px;align-items:center;padding:10px max(4vw,12px);background:var(--crust);color:var(--crustInk)}
+#czEtapa{flex:1;font-weight:700;font-size:18px}
+.czTop button{min-height:48px}
+.czX{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd88}
+.czBarra{height:6px;background:var(--wheatSoft)}.czBarra div{height:100%;background:var(--wheat);transition:width .2s}
+.czCorpo{flex:1;overflow:auto;padding:22px max(5vw,16px)}
+.czCorpo>div{max-width:860px;margin:0 auto}
+#czTit{font-size:clamp(30px,6vw,46px)}
+#czTxt{font-size:clamp(21px,3.6vw,27px);line-height:1.5;margin-top:12px}
+#czTxt .tip{font-size:clamp(18px,3vw,22px)}
+#czTempo{font-size:18px;font-weight:700;color:var(--soft);margin-top:14px}
+#czTimer .timer{padding:16px;gap:10px;justify-content:center}
+#czTimer .clock{font-size:clamp(60px,15vw,104px);min-width:0;width:100%;text-align:center}
+#czTimer button{min-height:62px;font-size:21px;padding:8px 20px}
+#czIngs{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px 14px;margin-bottom:18px;font-size:19px}
+.czNav{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.czNav button{min-height:76px;font-size:23px;white-space:nowrap}
+#czTimer .btn2{background:var(--card);border:2px solid var(--line)}
 .hide{display:none!important}
 @media(max-width:600px){header svg{display:none}ul.ing li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.clock{font-size:30px}}
 </style>
@@ -173,6 +194,7 @@ footer{text-align:center;padding:10px 16px 30px}
       <div class="panel"><h2>Ingredientes</h2><div id="ings"></div><div id="avisos"></div></div>
       <div class="panel"><h2>Modo de preparo</h2>
         <p class="note">Os tempos não mudam com a quantidade. Deixe esta tela aberta para o alarme tocar.</p>
+        <button type="button" class="btn comecar" id="comecar">Começar a fazer · modo cozinha</button>
         <div id="passos"></div><div id="dicas"></div>
       </div>
 
@@ -198,6 +220,19 @@ footer{text-align:center;padding:10px 16px 30px}
 </main>
 
 <footer id="rodape" class="hide"><span class="note" id="quemEntrou"></span><br><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
+
+<div id="cozinha" class="hide" role="dialog" aria-modal="true" aria-labelledby="czTit">
+  <div class="czTop"><span id="czEtapa"></span><button type="button" class="btn2" id="czVerIng">Ingredientes</button><button type="button" class="czX" id="czSair">Sair</button></div>
+  <div class="czBarra"><div id="czProg"></div></div>
+  <div class="czCorpo" id="czCorpo"><div>
+    <div id="czIngs" class="hide"></div>
+    <h2 id="czTit"></h2>
+    <div id="czTxt"></div>
+    <div id="czTempo"></div>
+    <div id="czTimer"></div>
+  </div></div>
+  <div class="czNav"><button type="button" class="btn2" id="czVolta">← Voltar</button><button type="button" class="btn" id="czProx">Próxima →</button></div>
+</div>
 
 <div id="lb" class="hide" role="dialog" aria-label="Foto ampliada"><img alt=""></div>
 <script>
@@ -506,7 +541,7 @@ const T={};let actx=null,lock=null,bip=null;
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function som(){if(!actx)return;try{const t0=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.0001,t0+i*0.35);g.gain.exponentialRampToValueAtTime(0.4,t0+i*0.35+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.35+0.3);o.start(t0+i*0.35);o.stop(t0+i*0.35+0.32)}}catch(e){}}
 function desenhaTimers(){
-  for(const k in T){const el=$('tm-'+k);if(!el)continue;const t=T[k];
+  for(const k in T)for(const el of [$('tm-'+k),$('tmz-'+k)]){if(!el)continue;const t=T[k];
     el.querySelector('.clock').textContent=t.up?fmt(t.el):fmt(t.left);
     const go=el.querySelector('[data-a=go]');
     go.textContent=t.done?'Silenciar':t.run?'Pausar':(t.up?(t.el?'Continuar':'Iniciar cronômetro'):(t.left<t.dur?'Continuar':'Iniciar'));
@@ -520,15 +555,54 @@ setInterval(()=>{const now=Date.now(),dt=(now-ult)/1000;ult=now;let novo=false;
     if(t.up)t.el+=dt;else{t.left-=dt;if(t.left<=0){t.left=0;t.run=false;t.done=true;novo=true}}}
   if(novo){som();if(!bip)bip=setInterval(()=>Object.values(T).some(t=>t.done)?som():(clearInterval(bip),bip=null),4000);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
   desenhaTimers()},500);
-$('passos').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const t=T[b.dataset.k];
+async function pedeTelaAcesa(){if(lock)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch(er){}}
+async function acaoTimer(e){const b=e.target.closest('button[data-a]');if(!b)return;const t=T[b.dataset.k];if(!t)return;
   try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')await actx.resume()}catch(er){}
   const a=b.dataset.a;
   if(a==='menos'&&!t.run){t.dur=Math.max(60,t.dur-300);t.left=Math.max(60,t.left-300)}
   if(a==='mais'&&!t.run){t.dur+=300;t.left+=300}
   if(a==='zera'){t.run=false;t.done=false;if(t.up)t.el=0;else t.left=t.dur}
   if(a==='go'){if(t.done){t.done=false;t.left=t.dur}else t.run=!t.run;
-    if(t.run&&!lock){try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch(er){}}}
-  desenhaTimers()});
+    if(t.run)pedeTelaAcesa()}
+  desenhaTimers()}
+$('passos').addEventListener('click',acaoTimer);
+$('czTimer').addEventListener('click',acaoTimer);
+
+/* ---------- modo cozinha ---------- */
+let cz=-1;
+function timerHtml(p,key,pre){
+  if(p.min)return '<div class="timer" id="'+pre+key+'"><span class="clock"></span><button type="button" class="btn2" data-a="menos" data-k="'+key+'" aria-label="Menos 5 minutos">−5</button><button type="button" class="btn2" data-a="mais" data-k="'+key+'" aria-label="Mais 5 minutos">+5</button><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>';
+  if(p.livre)return '<div class="timer" id="'+pre+key+'"><span class="clock"></span><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>';
+  return '';
+}
+function czMostra(){
+  const n=atual.passos.length,p=atual.passos[cz],key=atual.id+'-'+cz;
+  $('czEtapa').textContent='Etapa '+(cz+1)+' de '+n;
+  $('czProg').style.width=((cz+1)/n*100)+'%';
+  $('czTit').textContent=p.t;
+  $('czTxt').innerHTML=p.d+(p.dica&&atual.dicas?'<div class="tip">'+atual.dicas[0]+'</div>':'');
+  $('czTempo').textContent=p.min?(p.min===p.max?'Tempo: '+hm(p.min):'Tempo médio: '+p.min+'–'+p.max+' min'):p.livre?'Use o cronômetro para medir quanto leva.':'';
+  $('czTimer').innerHTML=timerHtml(p,key,'tmz-');
+  $('czVolta').disabled=cz===0;
+  $('czProx').textContent=cz===n-1?'Terminei! ✓':'Próxima →';
+  $('czCorpo').scrollTop=0;desenhaTimers();
+}
+function czAbre(){if(!atual)return;cz=0;
+  $('czIngs').innerHTML=$('ings').innerHTML;$('czIngs').classList.add('hide');$('czVerIng').textContent='Ingredientes';
+  $('cozinha').classList.remove('hide');document.body.style.overflow='hidden';
+  pedeTelaAcesa();czMostra();$('czProx').focus()}
+function czFecha(terminou){$('cozinha').classList.add('hide');document.body.style.overflow='';cz=-1;
+  if(lock&&!Object.values(T).some(t=>t.run)){lock.release().catch(()=>{});lock=null}
+  if(terminou){$('msg').textContent='Que bom! Anote aqui quem fez e, se puder, tire uma foto.';$('form').scrollIntoView({behavior:'smooth'})}}
+$('comecar').addEventListener('click',czAbre);
+$('czSair').addEventListener('click',()=>czFecha(false));
+$('czVolta').addEventListener('click',()=>{if(cz>0){cz--;czMostra()}});
+$('czProx').addEventListener('click',()=>{if(cz<atual.passos.length-1){cz++;czMostra()}else czFecha(true)});
+$('czVerIng').addEventListener('click',()=>{const h=$('czIngs').classList.toggle('hide');$('czVerIng').textContent=h?'Ingredientes':'Esconder';if(!h)$('czCorpo').scrollTop=0});
+document.addEventListener('keydown',e=>{if(cz<0)return;
+  if(e.key==='ArrowRight')$('czProx').click();else if(e.key==='ArrowLeft')$('czVolta').click();else if(e.key==='Escape')czFecha(false)});
+document.addEventListener('visibilitychange',()=>{if(cz>=0&&document.visibilityState==='visible')pedeTelaAcesa()});
+window.addEventListener('hashchange',()=>{if(cz>=0)czFecha(false)});
 
 /* ---------- histórico (Supabase) ---------- */
 let REG=[],F={f1:null,f2:null},modo='carregando';
