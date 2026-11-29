@@ -67,7 +67,7 @@ ul.ing .q{font-weight:700;text-align:right}
 .tip{border-left:4px solid var(--wheat);padding:6px 12px;margin-top:12px;font-size:16px}
 form.reg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:12px}
 form.reg label,#loginForm label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
-form.reg input,form.reg textarea,#loginForm input{width:100%;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+form.reg input,form.reg textarea,form.reg select,#loginForm input{width:100%;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
 form.reg .full{grid-column:1/-1}
 #loginForm{display:grid;gap:12px;max-width:360px;margin-top:12px}
 .err{font-weight:700;color:var(--red);margin-top:4px}
@@ -170,7 +170,8 @@ footer{text-align:center;padding:10px 16px 30px}
       <div class="panel">
         <h2>Fiz esta receita!</h2>
         <form class="reg" id="form">
-          <div><label for="fQuem">Quem fez</label><input id="fQuem" list="nomes" required maxlength="40" autocomplete="off"></div>
+          <div><label for="fQuem">Quem fez</label><select id="fQuem" required></select></div>
+          <div class="hide" id="cxConv"><label for="fConv">Nome do convidado</label><input id="fConv" maxlength="28" autocomplete="off"></div>
           <div><label for="fData">Data</label><input id="fData" type="date" required></div>
           <div><label for="fQtd" id="fQtdLbl">Farinha usada (g)</label><input id="fQtd" type="number" min="1" required></div>
           <div><label for="fRend">Quanto rendeu</label><input id="fRend" maxlength="40"></div>
@@ -179,7 +180,6 @@ footer{text-align:center;padding:10px 16px 30px}
           <div class="full"><label for="fObs">Observação (opcional)</label><textarea id="fObs" rows="2" maxlength="200"></textarea></div>
           <div class="full"><button class="btn" type="submit" id="salvar">Anotar no histórico</button><div class="msg" id="msg"></div></div>
         </form>
-        <datalist id="nomes"></datalist>
         <h3 style="margin-top:20px">Memórias desta receita</h3>
         <ul class="hist mems" id="histR"></ul>
         <p class="status" id="stR"></p>
@@ -198,6 +198,9 @@ const SB_URL='https://uydfzmeamiqogrlndumu.supabase.co';
 const SB_KEY='sb_publishable_5vtI_O4b_KtK2dPfvIdhNQ_RGhUYK1F';
 const EMAIL_FAMILIA='tantofazpasseidireto@gmail.com';
 const BUCKET='fotos';
+/* Pessoas da família que aparecem na lista "Quem fez" */
+const FAMILIA=['Antônio','Rosangela','Guga','Rayssa','Derci','Ryanne','Yuri','Pablo'];
+const CONVIDADO='__convidado__';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 
 const R = [
@@ -466,7 +469,7 @@ function mostrar(){
       t='<div class="time">Sem tempo marcado na receita — use o cronômetro para medir quanto leva.</div><div class="timer" id="tm-'+key+'"><span class="clock"></span><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>'}
     return '<div class="step"><div class="n">'+(i+1)+'</div><div><h3>'+p.t+'</h3><p>'+p.d+'</p>'+t+'</div></div>'}).join('');
   atualizar();desenhaTimers();
-  $('fData').value=hoje();$('fQuem').value=ls.get('quem','');$('fQtdLbl').textContent=atual.base.nome.replace(' total','')+' ('+atual.base.u+')';
+  $('fData').value=hoje();{const q=ls.get('quem','');$('fQuem').value=FAMILIA.includes(q)?q:''}trocaQuem();$('fQtdLbl').textContent=atual.base.nome.replace(' total','')+' ('+atual.base.u+')';
   $('msg').textContent='';renderHist();window.scrollTo(0,0);
 }
 function atualizar(){
@@ -532,8 +535,6 @@ function linha(x,comReceita){
 function renderHist(){
   const st=modo==='carregando'?'Carregando o histórico…':modo==='erro'?'Não foi possível abrir o histórico agora. Verifique a internet e recarregue a página.':'';
   $('stHome').textContent=st;$('stR').textContent=st;
-  const nomes=[...new Set(REG.map(x=>x.quem).filter(Boolean))];
-  $('nomes').innerHTML=nomes.map(n=>'<option value="'+esc(n)+'">').join('');
   if(atual){const h=REG.filter(x=>x.receita===atual.id);
     $('histR').innerHTML=h.length?h.slice(0,30).map(x=>linha(x,false)).join(''):'<li class="meta">Ninguém registrou ainda. Que tal ser o primeiro?</li>';return}
   const mes=hoje().slice(0,7),cont={};
@@ -572,9 +573,15 @@ function preview(inp,box,key){inp.addEventListener('change',()=>{const f=inp.fil
 preview($('fFoto1'),$('pk1'),'f1');preview($('fFoto2'),$('pk2'),'f2');
 function limpaFotos(){for(const [i,k] of [['1','f1'],['2','f2']]){F[k]=null;$('fFoto'+i).value='';const bx=$('pk'+i),im=bx.querySelector('img');if(im)im.remove();bx.querySelector('span').textContent='Tirar ou escolher foto'}}
 
+/* lista "Quem fez" */
+$('fQuem').innerHTML='<option value="">Escolha…</option>'+FAMILIA.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'<option value="'+CONVIDADO+'">Convidado(a) especial…</option>';
+function trocaQuem(){const conv=$('fQuem').value===CONVIDADO;$('cxConv').classList.toggle('hide',!conv);$('fConv').required=conv;if(!conv)$('fConv').value=''}
+$('fQuem').addEventListener('change',()=>{trocaQuem();if($('fQuem').value===CONVIDADO)$('fConv').focus()});
+function quemFez(){const v=$('fQuem').value;if(v===CONVIDADO){const n=$('fConv').value.trim();return n?n.slice(0,28)+' (convidado)':''}return v}
+
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(!atual)return;
-  const reg={receita:atual.id,quem:$('fQuem').value.trim().slice(0,40),data:$('fData').value,qtd:Number($('fQtd').value)||0,rend:$('fRend').value.trim().slice(0,40),obs:$('fObs').value.trim().slice(0,200)};
-  if(!reg.quem)return;ls.set('quem',reg.quem);$('salvar').disabled=true;$('msg').textContent='Anotando…';
+  const reg={receita:atual.id,quem:quemFez(),data:$('fData').value,qtd:Number($('fQtd').value)||0,rend:$('fRend').value.trim().slice(0,40),obs:$('fObs').value.trim().slice(0,200)};
+  if(!reg.quem)return;if(FAMILIA.includes(reg.quem))ls.set('quem',reg.quem);$('salvar').disabled=true;$('msg').textContent='Anotando…';
   const {data,error}=await sb.from('registros').insert(reg).select().single();
   if(error){$('msg').textContent='Não deu para anotar agora ('+msgErro(error)+'). Tente de novo.';$('salvar').disabled=false;return}
   let aviso='';
