@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#7a3e1d">
 <title>Receitas da Família</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Receitas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -262,7 +270,7 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
   </div>
 </main>
 
-<footer id="rodape" class="hide"><span class="note" id="quemEntrou"></span><br><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
+<footer id="rodape" class="hide"><button type="button" class="btn hide" id="instalar">Colocar ícone na tela inicial</button><br><span class="note" id="quemEntrou"></span><br><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
 
 <div id="cozinha" class="hide" role="dialog" aria-modal="true" aria-labelledby="czTit">
   <div class="czTop"><span id="czEtapa"></span><button type="button" class="btn2" id="czVerIng">Ingredientes</button><button type="button" class="czX" id="czSair">Sair</button></div>
@@ -842,6 +850,11 @@ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
   else if(!logado){REG=[];mostrar()}
 },0)});
 
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let pedidoInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;$('instalar').classList.remove('hide')});
+window.addEventListener('appinstalled',()=>{pedidoInstalar=null;$('instalar').classList.add('hide')});
+$('instalar').addEventListener('click',async()=>{if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice.catch(()=>{});pedidoInstalar=null;$('instalar').classList.add('hide')});
 lista();
 sb.auth.getSession().then(({data})=>{logado=!!(data&&data.session);admin=ehAdmin(data&&data.session);mostrar();if(logado)carregaHist()});
 }
