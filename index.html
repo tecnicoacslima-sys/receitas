@@ -114,6 +114,21 @@ form.reg .full{grid-column:1/-1}
 .msg{font-weight:700;color:var(--ok);margin-top:8px}
 .back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
 footer{text-align:center;padding:10px 16px 30px}
+/* mestre cuca do mês */
+.mestre{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center;background:linear-gradient(135deg,var(--wheatSoft),var(--card));border:2px solid var(--wheat);border-radius:20px;padding:14px}
+.mestre .foto{aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--wheatSoft);display:grid;place-items:center;padding:0;min-height:0}
+.mestre .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.mestre .foto svg{width:60%;height:auto}
+.mestre .rot{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:6px}
+.mestre .rot svg{width:22px;height:22px;flex:none}
+.mestre .nome{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,6vw,42px);line-height:1.05;margin:4px 0}
+.mestre .nome a{color:var(--crust);text-decoration:none}
+@media(prefers-color-scheme:dark){.mestre .nome a{color:var(--wheat)}}
+.mestre p{margin:2px 0 0}
+.mestre .ant{font-size:14px;color:var(--soft);margin-top:8px}
+.mestre .ant a{color:inherit;font-weight:700}
+.mestre.vazio{grid-template-columns:1fr;text-align:center}
+@media(max-width:480px){.mestre{grid-template-columns:1fr}.mestre .foto{max-width:220px;width:100%;margin:0 auto}}
 /* pessoas */
 .pessoas{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .pessoas a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 6px;border-radius:99px;background:var(--wheatSoft);color:var(--ink);text-decoration:none;font-weight:700}
@@ -200,7 +215,8 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
         <div class="pessoas" id="pessoas"></div>
       </div>
       <div class="panel">
-        <h3>Quem mais fez este mês</h3>
+        <div id="mestre"></div>
+        <h3 style="margin-top:20px" id="rankTit">Quem fez mais pratos especiais este mês</h3>
         <div class="board" id="placar"></div>
         <h3 style="margin-top:20px">Livro de memórias</h3>
         <p class="note">Quem fez, quando, e as fotos do preparo e da receita pronta.</p>
@@ -754,9 +770,39 @@ function renderHist(){
   const mes=hoje().slice(0,7),cont={};
   REG.filter(x=>String(x.data).startsWith(mes)).forEach(x=>{const n=nomeCerto(x.quem);cont[n]=(cont[n]||0)+1});
   const rank=Object.entries(cont).sort((a,b)=>b[1]-a[1]),max=rank.length?rank[0][1]:1;
+  mestreCuca(mes);
   $('placar').innerHTML=rank.length?rank.map(([n,c])=>'<div class="bar"><span>'+linkPessoa(n)+'</span><div class="track"><div class="fill" style="width:'+(c/max*100)+'%"></div></div><span class="c">'+c+'</span></div>').join(''):'<p class="note">Nenhuma receita feita este mês ainda.</p>';
   $('ultimos').innerHTML=REG.length?REG.slice(0,30).map(x=>linha(x,true)).join(''):'<li class="meta">O histórico está vazio.</li>';
 }
+/* ---------- Mestre Cuca do Mês ---------- */
+const TITULO_DESTAQUE='Mestre Cuca do Mês';
+const CHAPEU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10v3H7z" fill="#7a3e1d"/><path d="M6.5 17.5C4 16.6 2.5 14.6 2.5 12.4 2.5 9.6 4.8 7.4 7.6 7.6 8.4 5 10 3.5 12 3.5s3.6 1.5 4.4 4.1c2.8-.2 5.1 2 5.1 4.8 0 2.2-1.5 4.2-4 5.1z" fill="#fff" stroke="#7a3e1d" stroke-width="1.4"/></svg>';
+const nomeMes=ym=>{const [a,m]=ym.split('-').map(Number);return new Date(a,m-1,15).toLocaleString('pt-BR',{month:'long'})};
+function campeoes(ym){
+  const c={};REG.filter(x=>String(x.data).startsWith(ym)).forEach(x=>{const n=nomeCerto(x.quem);if(FAMILIA.includes(n))c[n]=(c[n]||0)+1});
+  const max=Math.max(0,...Object.values(c));
+  return {max,quem:max?Object.keys(c).filter(n=>c[n]===max):[]};
+}
+const juntaNomes=ns=>ns.length<2?ns.join(''):ns.slice(0,-1).join(', ')+' e '+ns[ns.length-1];
+function mestreCuca(ym){
+  const [a,m]=ym.split('-').map(Number),ant=new Date(a,m-2,15),ymAnt=ant.getFullYear()+'-'+String(ant.getMonth()+1).padStart(2,'0');
+  const pa=campeoes(ymAnt);
+  const linhaAnt=pa.quem.length?'<p class="ant">Em '+nomeMes(ymAnt)+': '+pa.quem.map(n=>linkPessoa(n)).join(' e ')+' ('+pa.max+(pa.max===1?' receita':' receitas')+')</p>':'';
+  const ch=campeoes(ym),mesN=nomeMes(ym);
+  if(!ch.quem.length){$('mestre').innerHTML='<div class="mestre vazio"><div><div class="rot" style="justify-content:center">'+CHAPEU+TITULO_DESTAQUE+'</div><p style="margin-top:8px">Ninguém registrou receita em '+mesN+' ainda. Quem anotar a primeira vira o '+TITULO_DESTAQUE.replace(' do Mês','')+' de '+mesN+'!</p>'+linhaAnt+'</div></div>';return}
+  // última receita (com foto, se houver) entre os campeões
+  const deles=REG.filter(x=>String(x.data).startsWith(ym)&&ch.quem.includes(nomeCerto(x.quem)));
+  const comFoto=deles.find(x=>(x.fotoPronto&&URLS[x.fotoPronto])||(x.fotoPreparo&&URLS[x.fotoPreparo]));
+  const ult=comFoto||deles[0],fp=comFoto?(URLS[comFoto.fotoPronto]||URLS[comFoto.fotoPreparo]):null;
+  const empate=ch.quem.length>1;
+  $('mestre').innerHTML='<div class="mestre">'+
+    (fp?'<button type="button" class="foto" data-big="'+esc(fp)+'"><img src="'+esc(fp)+'" alt="'+esc(nomeR(ult.receita))+' feito por '+esc(ult.quem)+'"></button>':'<div class="foto">'+CHAPEU+'</div>')+
+    '<div><div class="rot">'+CHAPEU+(empate?'Empate no ':'')+TITULO_DESTAQUE+' · '+mesN+'</div>'+
+    '<div class="nome">'+ch.quem.map(n=>linkPessoa(n)).join(' e ')+'</div>'+
+    '<p>'+(empate?'Cada um fez ':'Fez ')+'<b>'+ch.max+(ch.max===1?' receita':' receitas')+'</b> em '+mesN+'.</p>'+
+    '<p class="note" style="margin-top:4px">Última: '+esc(nomeR(ult.receita))+(empate?' ('+esc(nomeCerto(ult.quem))+')':'')+', em '+dataBR(ult.data)+'.</p>'+linhaAnt+'</div></div>';
+}
+
 let urlsDesde=Date.now();
 async function carregaFotos(){
   if(Date.now()-urlsDesde>5*60*60*1000){for(const k in URLS)delete URLS[k];urlsDesde=Date.now()} // links valem 6 h
