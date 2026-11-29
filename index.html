@@ -129,9 +129,11 @@ footer{text-align:center;padding:10px 16px 30px}
         <h2>Entrar</h2>
         <p class="note">Digite a senha da família. Ela só é pedida uma vez em cada aparelho.</p>
         <form id="loginForm">
-          <div><label for="lSenha">Senha da família</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
+          <div class="hide" id="cxEmail"><label for="lEmail">E-mail do administrador</label><input id="lEmail" type="email" autocomplete="username"></div>
+          <div><label for="lSenha" id="lSenhaLbl">Senha da família</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
           <div><button class="btn" type="submit" id="lBtn">Entrar</button><div class="err" id="lErr"></div></div>
         </form>
+        <button type="button" class="ghost" id="lModo">Sou o administrador</button>
       </div>
     </section>
 
@@ -188,7 +190,7 @@ footer{text-align:center;padding:10px 16px 30px}
   </div>
 </main>
 
-<footer id="rodape" class="hide"><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
+<footer id="rodape" class="hide"><span class="note" id="quemEntrou"></span><br><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
 
 <div id="lb" class="hide" role="dialog" aria-label="Foto ampliada"><img alt=""></div>
 <script>
@@ -440,12 +442,13 @@ function ingHtml(r,k){
 }
 
 /* ---------- navegação ---------- */
-let atual=null,logado=false;
+let atual=null,logado=false,admin=false;
 function lista(){
   $('lista').innerHTML=R.map(r=>'<button type="button" class="rc" data-id="'+r.id+'"><b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
 }
 function mostrar(){
   $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
+  $('quemEntrou').textContent=admin?'Você entrou como administrador.':'Você entrou com a senha da família.';
   if(!logado){$('home').classList.add('hide');$('receita').classList.add('hide');$('voltar').classList.add('hide');
     $('titulo').textContent='Receitas da Família';$('sub').textContent='O caderno de receitas da família.';return}
   const id=location.hash.slice(1), r=R.find(x=>x.id===id);
@@ -530,7 +533,7 @@ function slot(x,kind,rot){
   return '<label class="ph add">+ '+rot+'<input type="file" accept="image/*" hidden data-add="'+esc(x._id)+'" data-kind="'+kind+'"></label>';
 }
 function linha(x,comReceita){
-  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div><span class="who">'+esc(x.quem)+'</span>'+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'</div><button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button></li>';
+  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div><span class="who">'+esc(x.quem)+'</span>'+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'</div>'+(admin?'<button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button>':'')+'</li>';
 }
 function renderHist(){
   const st=modo==='carregando'?'Carregando o histórico…':modo==='erro'?'Não foi possível abrir o histórico agora. Verifique a internet e recarregue a página.':'';
@@ -596,8 +599,8 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(!atual)retur
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar?';setTimeout(()=>{b.dataset.conf='';b.textContent='Apagar'},4000);return}
   const id=b.dataset.del,x=REG.find(r=>r._id===id);b.disabled=true;b.textContent='Apagando…';
-  const {error}=await sb.from('registros').delete().eq('id',id);
-  if(error){b.disabled=false;b.textContent='Falhou';return}
+  const {data:apagados,error}=await sb.from('registros').delete().eq('id',id).select('id');
+  if(error||!apagados||!apagados.length){b.disabled=false;b.textContent='Sem permissão';return}
   const fotos=x?[x.fotoPreparo,x.fotoPronto].filter(Boolean):[];
   if(fotos.length)sb.storage.from(BUCKET).remove(fotos).catch(()=>{});
   carregaHist()});
@@ -612,22 +615,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.ad
 document.addEventListener('visibilitychange',()=>{if(logado&&document.visibilityState==='visible')carregaHist()});
 
 /* ---------- login da família ---------- */
+let modoAdmin=false;
+$('lModo').addEventListener('click',()=>{modoAdmin=!modoAdmin;
+  $('cxEmail').classList.toggle('hide',!modoAdmin);$('lEmail').required=modoAdmin;
+  $('lSenhaLbl').textContent=modoAdmin?'Senha do administrador':'Senha da família';
+  $('lModo').textContent=modoAdmin?'Voltar para a senha da família':'Sou o administrador';$('lErr').textContent='';
+  (modoAdmin?$('lEmail'):$('lSenha')).focus()});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();
   $('lBtn').disabled=true;$('lErr').textContent='';
-  const {error}=await sb.auth.signInWithPassword({email:EMAIL_FAMILIA,password:$('lSenha').value});
+  const email=modoAdmin?$('lEmail').value.trim().toLowerCase():EMAIL_FAMILIA;
+  const {error}=await sb.auth.signInWithPassword({email,password:$('lSenha').value});
   $('lBtn').disabled=false;
   if(error){$('lErr').textContent=/invalid/i.test(error.message)?'Senha incorreta. Tente de novo.':'Não deu para entrar ('+error.message+').';return}
   $('lSenha').value='';
 });
 $('sair').addEventListener('click',async()=>{if(!confirm('Sair deste aparelho? Vai precisar digitar a senha da família de novo.'))return;await sb.auth.signOut()});
+const ehAdmin=s=>!!(s&&s.user&&s.user.email&&s.user.email.toLowerCase()!==EMAIL_FAMILIA);
 sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
-  const antes=logado;logado=!!session;
+  const antes=logado;logado=!!session;admin=ehAdmin(session);
   if(logado&&!antes){modo='carregando';mostrar();carregaHist()}
   else if(!logado){REG=[];mostrar()}
 },0)});
 
 lista();
-sb.auth.getSession().then(({data})=>{logado=!!(data&&data.session);mostrar();if(logado)carregaHist()});
+sb.auth.getSession().then(({data})=>{logado=!!(data&&data.session);admin=ehAdmin(data&&data.session);mostrar();if(logado)carregaHist()});
 }
 </script>
 </body>
