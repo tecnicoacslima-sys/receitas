@@ -106,6 +106,12 @@ form.reg .full{grid-column:1/-1}
 .msg{font-weight:700;color:var(--ok);margin-top:8px}
 .back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
 footer{text-align:center;padding:10px 16px 30px}
+/* lista de compras */
+ul.compra{list-style:none;padding:0;margin:10px 0 0}
+ul.compra li{border-bottom:1px dashed var(--line)}
+ul.compra label{display:flex;gap:12px;align-items:center;padding:9px 2px;cursor:pointer;font-size:17px}
+ul.compra input{width:24px;height:24px;flex:none;accent-color:var(--crust)}
+ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft)}
 /* modo cozinha */
 .comecar{width:100%;min-height:60px;font-size:21px;margin-top:14px}
 #cozinha{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
@@ -191,7 +197,16 @@ footer{text-align:center;padding:10px 16px 30px}
         <p class="note" id="baseNote"></p>
       </div>
 
-      <div class="panel"><h2>Ingredientes</h2><div id="ings"></div><div id="avisos"></div></div>
+      <div class="panel"><h2>Ingredientes</h2><div id="ings"></div>
+        <button type="button" class="btn2 comecar" id="abreCompras" aria-expanded="false">Montar lista de compras</button>
+        <div id="compras" class="hide">
+          <h3 style="margin-top:16px">Lista de compras</h3>
+          <p class="note">Desmarque o que você já tem em casa. As quantidades seguem o que você escolheu lá em cima.</p>
+          <ul class="compra" id="compraLista"></ul>
+          <div class="chips"><button type="button" class="btn" id="compraZap">Mandar no WhatsApp</button><button type="button" class="btn2" id="compraCopia">Copiar</button></div>
+          <div class="msg" id="compraMsg"></div>
+        </div>
+        <div id="avisos"></div></div>
       <div class="panel"><h2>Modo de preparo</h2>
         <p class="note">Os tempos não mudam com a quantidade. Deixe esta tela aberta para o alarme tocar.</p>
         <button type="button" class="btn comecar" id="comecar">Começar a fazer · modo cozinha</button>
@@ -518,6 +533,7 @@ function mostrar(){
     else if(p.livre){if(!T[key])T[key]={up:true,el:0,run:false};
       t='<div class="time">Sem tempo marcado na receita — use o cronômetro para medir quanto leva.</div><div class="timer" id="tm-'+key+'"><span class="clock"></span><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>'}
     return '<div class="step"><div class="n">'+(i+1)+'</div><div><h3>'+p.t+'</h3><p>'+p.d+'</p>'+t+'</div></div>'}).join('');
+  $('compras').classList.add('hide');$('abreCompras').textContent='Montar lista de compras';$('abreCompras').setAttribute('aria-expanded','false');
   atualizar();desenhaTimers();
   $('fData').value=hoje();{const q=ls.get('quem','');$('fQuem').value=FAMILIA.includes(q)?q:''}trocaQuem();$('fQtdLbl').textContent=atual.base.nome.replace(' total','')+' ('+atual.base.u+')';
   $('msg').textContent='';renderHist();window.scrollTo(0,0);
@@ -529,7 +545,52 @@ function atualizar(){
   $('fQtd').value=Math.round(v);document.querySelector('.yield').classList.toggle('hide',!atual.rend);
   if(atual.rend){const rq=atual.rend.q*k,f=x=>atual.rend.int?br(Math.round(x)):frac(x),rt=f(rq)+(atual.rend.q2?' a '+f(atual.rend.q2*k):'');$('rend').textContent=rt;$('rendU').textContent=atual.rend.u;$('fRend').value=rt+' '+atual.rend.u}
   else $('fRend').value='';
+  if(!$('compras').classList.contains('hide'))montaCompras();
 }
+
+/* ---------- lista de compras ---------- */
+let jaTenho=new Set(),comprasDe=null;
+const semHtml=s=>String(s||'').replace(/<span class="note">[\s\S]*?<\/span>/g,'').replace(/<[^>]+>/g,'').replace(/\s*—\s*$/,'').replace(/\s+/g,' ').trim();
+function fatorAtual(){let v=parseFloat($('base').value);if(!(v>0))v=atual.base.v;return v/atual.base.v}
+function itensCompra(){
+  const m=new Map();
+  for(const g of atual.grupos)for(const it of g.itens){
+    const opc=/^opcional/i.test(g.t)||/opcional/i.test(it.n);
+    const n=semHtml(it.n),s=semHtml(it.s||it.n),key=n.toLowerCase()+'|'+it.u;
+    const x=m.get(key);
+    if(x&&it.q!=null&&x.q!=null&&!it.r&&!x.r){x.q+=it.q;x.opc=x.opc&&opc}
+    else if(!x)m.set(key,{key,q:it.q,u:it.u,n,s,r:it.r,opc});
+  }
+  return [...m.values()];
+}
+function linhaCompra(it,k){
+  let t;
+  if(it.u==='gosto')t=it.n.charAt(0).toUpperCase()+it.n.slice(1)+' (a gosto)';
+  else if(it.u==='un')t=qtd(it,k);
+  else if(it.u==='pit')t=it.n.charAt(0).toUpperCase()+it.n.slice(1)+' ('+qtd(it,k)+')';
+  else t=qtd(it,k)+' de '+it.n;
+  return t+(it.opc?' (opcional)':'');
+}
+function montaCompras(){
+  if(comprasDe!==atual.id){jaTenho=new Set();comprasDe=atual.id}
+  const k=fatorAtual();
+  $('compraLista').innerHTML=itensCompra().map(it=>'<li><label><input type="checkbox" data-c="'+esc(it.key)+'"'+(jaTenho.has(it.key)?'':' checked')+'><span>'+esc(linhaCompra(it,k))+'</span></label></li>').join('');
+  $('compraMsg').textContent='';
+}
+function textoCompras(){
+  const k=fatorAtual(),itens=itensCompra().filter(it=>!jaTenho.has(it.key));
+  const base=br(Math.round(parseFloat($('base').value)||atual.base.v))+' '+atual.base.u+' de '+atual.base.nome.toLowerCase();
+  const rend=atual.rend?' — rende '+$('rend').textContent+' '+atual.rend.u:'';
+  return '*Lista de compras — '+atual.nome+'*\nPara '+base+rend+'\n\n'+(itens.length?itens.map(it=>'- '+linhaCompra(it,k)).join('\n'):'(já tem tudo em casa)')+'\n\n_Receitas da Família_';
+}
+$('abreCompras').addEventListener('click',()=>{const aberto=$('compras').classList.toggle('hide')===false;
+  $('abreCompras').textContent=aberto?'Fechar lista de compras':'Montar lista de compras';$('abreCompras').setAttribute('aria-expanded',aberto);
+  if(aberto)montaCompras()});
+$('compraLista').addEventListener('change',e=>{const c=e.target.closest('input[data-c]');if(!c)return;if(c.checked)jaTenho.delete(c.dataset.c);else jaTenho.add(c.dataset.c)});
+$('compraZap').addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent(textoCompras()),'_blank')});
+$('compraCopia').addEventListener('click',async()=>{const t=textoCompras();
+  try{await navigator.clipboard.writeText(t);$('compraMsg').textContent='Copiada! É só colar no WhatsApp.'}
+  catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');$('compraMsg').textContent='Copiada! É só colar no WhatsApp.'}catch(er){$('compraMsg').textContent='Não deu para copiar neste aparelho.'}a.remove()}});
 $('lista').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)location.hash=b.dataset.id});
 $('voltar').addEventListener('click',()=>{location.hash='inicio'});
 $('base').addEventListener('input',()=>atual&&atualizar());
