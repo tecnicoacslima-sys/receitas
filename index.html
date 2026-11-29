@@ -38,11 +38,24 @@ button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{
 .btn{background:var(--crust);color:var(--crustInk)}.btn2{background:var(--wheatSoft);color:var(--ink)}
 .ghost{background:transparent;color:var(--soft);text-decoration:underline;padding:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}
-.rc{display:block;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;width:100%;color:var(--ink);font-weight:400}
-.rc:hover{border-color:var(--wheat)}
-.rc{overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+/* cartões de receita */
+.rc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;background:var(--card);border:0;border-radius:18px;padding:0;width:100%;color:var(--ink);font-weight:400;overflow:hidden;box-shadow:0 1px 0 var(--line),0 8px 22px #7a3e1d1f;transition:transform .15s,box-shadow .15s}
+.rc:hover{transform:translateY(-3px);box-shadow:0 1px 0 var(--line),0 14px 28px #7a3e1d33}
+@media(prefers-reduced-motion:reduce){.rc,.rc:hover{transition:none;transform:none}}
 .rc .tag{align-self:flex-start}
-.capa{display:block;margin:-16px -16px 12px;aspect-ratio:16/10;background:var(--wheatSoft);overflow:hidden;position:relative}
+.rc .corpo{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px;background:var(--cor);color:var(--corInk)}
+.rc.c0{--cor:#7a3e1d;--corInk:#fff6ea;--corSoft:#f3d9bd}
+.rc.c1{--cor:#f0b43c;--corInk:#2b1a10;--corSoft:#4d3018}
+.rc.c2{--cor:#a9561c;--corInk:#fff6ea;--corSoft:#fde6cc}
+.rc.pend{box-shadow:none;border:2px dashed var(--line);background:transparent}
+.rc.pend .corpo{--cor:transparent;--corInk:var(--ink);--corSoft:var(--soft)}
+.rc.pend .capa{opacity:.6}
+.rc .corpo b{font-size:23px}
+.rc .corpo .by{color:var(--corInk)!important;opacity:.92}
+.rc .corpo small{color:var(--corSoft)}
+.rc .meta{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.rc .meta svg{width:22px;height:22px;flex:none}
+.capa{display:block;margin:0;aspect-ratio:4/3;background:var(--wheatSoft);overflow:hidden;position:relative}
 .capa img{width:100%;height:100%;object-fit:cover;display:block}
 .capa.vazia{display:grid;place-items:center;color:var(--crust);font-family:"Baloo 2",sans-serif;font-size:56px;font-weight:700;opacity:.55}
 @media(prefers-color-scheme:dark){.capa.vazia{color:var(--wheat)}}
@@ -114,6 +127,38 @@ form.reg .full{grid-column:1/-1}
 .msg{font-weight:700;color:var(--ok);margin-top:8px}
 .back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
 footer{text-align:center;padding:10px 16px 30px}
+/* cabeçalho compacto na tela inicial */
+header.top.compacto{padding-top:14px;padding-bottom:14px}
+header.compacto h1{font-size:clamp(26px,5vw,34px)}
+header.compacto #sub,header.compacto svg{display:none}
+/* destaque com fotos que trocam sozinhas */
+#heroBox{position:relative;height:clamp(300px,56vw,500px);overflow:hidden;background:var(--crust);touch-action:pan-y}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#1a0d06f0 0%,#1a0d0699 34%,#1a0d0600 68%)}
+.slide.sem{background:radial-gradient(circle at 75% 35%,#a9561c,#7a3e1d 60%)}
+.slide.sem::after{display:none}
+.slide.sem svg.pao{position:absolute;right:max(5vw,16px);top:16%;width:clamp(140px,30vw,300px);opacity:.95}
+.slide .txt{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 max(5vw,16px) 52px;color:#fff}
+.slide .txt>div{max-width:860px;margin:0 auto}
+.selo{display:inline-flex;align-items:center;gap:6px;background:var(--wheat);color:#2b1a10;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.selo svg{width:18px;height:18px}
+.slide h2{font-size:clamp(34px,7vw,60px);color:#fff;margin-top:10px;text-shadow:0 2px 12px #0006}
+.slide p{margin:4px 0 14px;color:#f6ead9;font-size:18px}
+.slide .btn{background:var(--wheat);color:#2b1a10;font-size:18px;padding:10px 22px}
+.dots{position:absolute;z-index:2;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.dots button{min-height:32px;min-width:32px;padding:0;background:transparent;display:grid;place-items:center;border-radius:99px}
+.dots button::before{content:'';display:block;width:11px;height:11px;border-radius:99px;background:#ffffff99;transition:width .3s}
+.dots button.on::before{background:var(--wheat);width:28px}
+/* busca e filtros */
+.busca{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--crust);padding:14px;border-radius:18px;margin-top:16px}
+.busca input{flex:1 1 220px;min-height:50px;border:0;border-radius:12px;padding:10px 16px;font-size:17px;background:#fff6ea;color:#2b1a10}
+.busca input::placeholder{color:#8a6a52}
+.fils{display:flex;flex-wrap:wrap;gap:8px}
+.fils button{min-height:46px;background:#ffffff1f;color:var(--crustInk);border:2px solid #f3d9bd66}
+.fils button[aria-pressed=true]{background:var(--wheat);color:#2b1a10;border-color:var(--wheat)}
 /* mestre cuca do mês */
 .mestre{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center;background:linear-gradient(135deg,var(--wheatSoft),var(--card));border:2px solid var(--wheat);border-radius:20px;padding:14px}
 .mestre .foto{aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--wheatSoft);display:grid;place-items:center;padding:0;min-height:0}
@@ -191,6 +236,11 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
   </div>
 </header>
 
+<section id="heroBox" class="hide" aria-roledescription="carrossel" aria-label="Destaques da família">
+  <div id="slides"></div>
+  <div class="dots" id="dots" role="group" aria-label="Escolher destaque"></div>
+</section>
+
 <main class="band">
   <div class="wrap">
     <section id="login" class="hide">
@@ -208,6 +258,10 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
 
     <section id="home" class="hide">
       <h2>O que vamos fazer hoje?</h2>
+      <div class="busca" role="search">
+        <input id="busca" type="search" placeholder="Procure uma receita ou uma pessoa" aria-label="Procurar receita" autocomplete="off">
+        <div class="fils" id="filtros"></div>
+      </div>
       <div class="grid" id="lista"></div>
       <div class="panel">
         <h3>Quem cozinha na família</h3>
@@ -558,27 +612,91 @@ const linkPessoa=(n,cls)=>'<a'+(cls?' class="'+cls+'"':'')+' href="#p/'+encodeUR
 const ehDela=(r,n)=>new RegExp('\\b(do|da|de)\\s+'+norm(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(norm(r.autor));
 function capa(r){
   const x=REG.find(y=>y.receita===r.id&&y.fotoPronto&&URLS[y.fotoPronto]);
-  if(x)return '<span class="capa"><img loading="lazy" src="'+esc(URLS[x.fotoPronto])+'" alt="'+esc(r.nome)+' feito por '+esc(x.quem)+'"><small>'+esc(x.quem)+' · '+dataBR(x.data)+'</small></span>';
+  if(x)return '<span class="capa"><img loading="lazy" src="'+esc(URLS[x.fotoPronto])+'" alt="'+esc(r.nome)+' feito por '+esc(nomeCerto(x.quem))+'"><small>'+esc(nomeCerto(x.quem))+' · '+dataBR(x.data)+'</small></span>';
   return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
 }
-function lista(){$('lista').innerHTML=cartoes(R)}
-function cartoes(rs){
-  return rs.map(r=>'<button type="button" class="rc" data-id="'+r.id+'">'+capa(r)+'<b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
+/* categorias para os filtros */
+const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces'};
+const CATS=[['','Todas'],['paes','Pães e massas'],['doces','Bolos e doces']];
+let filtro='',termo='';
+const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
+function tempoTotal(r){const m=(r.passos||[]).reduce((s,p)=>s+(p.min?(p.min+p.max)/2:0),0);return m?hm(Math.round(m/5)*5||Math.round(m)):''}
+function lista(){
+  const t=norm(termo);
+  const rs=R.filter(r=>(!filtro||CAT[r.id]===filtro)&&(!t||norm(r.nome+' '+(r.autor||'')+' '+(r.desc||'')).includes(t)));
+  $('lista').innerHTML=rs.length?cartoes(rs):'<p class="note">Nenhuma receita encontrada. Tente outra palavra.</p>';
 }
+function cartoes(rs){
+  let i=0;
+  return rs.map(r=>{const pronta=!!r.grupos,tt=pronta?tempoTotal(r):'';
+    return '<button type="button" class="rc '+(pronta?'c'+(i++%3):'pend')+'" data-id="'+r.id+'">'+capa(r)+
+    '<span class="corpo"><b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small>'+
+    (pronta?(tt?'<span class="meta">'+RELOGIO+tt+'</span>':''):'<span class="tag off">Aguardando a receita</span>')+'</span></button>'}).join('');
+}
+$('filtros').innerHTML=CATS.map(([v,l])=>'<button type="button" data-f="'+v+'" aria-pressed="'+(v===filtro)+'">'+l+'</button>').join('');
+$('filtros').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filtro=b.dataset.f;
+  $('filtros').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));lista()});
+$('busca').addEventListener('input',()=>{termo=$('busca').value;lista()});
+
+/* ---------- destaque com fotos que trocam sozinhas ---------- */
+let heroIdx=0,heroSig='',heroPausa=false;
+const PAO_SVG='<svg class="pao" viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="100" rx="70" ry="7" fill="#00000040"/><path d="M14 78c0-34 30-58 66-58s66 24 66 58c0 12-10 18-22 18H36c-12 0-22-6-22-18z" fill="#e0913f"/><path d="M22 70c4-26 28-44 58-44s54 18 58 44" fill="none" stroke="#f6c27a" stroke-width="5" stroke-linecap="round"/><g stroke="#7a3e1d" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 40l10 22"/><path d="M76 34l8 24"/><path d="M102 38l6 22"/></g></svg>';
+function heroSlides(){
+  const out=[],usados=new Set(),mes=hoje().slice(0,7);
+  const ch=campeoes(mes);
+  if(ch.quem.length){
+    const x=REG.find(y=>String(y.data).startsWith(mes)&&ch.quem.includes(nomeCerto(y.quem))&&y.fotoPronto&&URLS[y.fotoPronto]);
+    if(x){usados.add(x._id);out.push({rec:x.receita,url:URLS[x.fotoPronto],selo:CHAPEU+'Receita do mês · Mestre Cuca: '+esc(juntaNomes(ch.quem)),txt:'Feito por '+esc(nomeCerto(x.quem))+' em '+dataBR(x.data)})}
+  }
+  for(const r of R){if(out.length>=6)break;
+    const x=REG.find(y=>y.receita===r.id&&!usados.has(y._id)&&y.fotoPronto&&URLS[y.fotoPronto]);
+    if(x&&!out.some(s=>s.rec===r.id)){usados.add(x._id);out.push({rec:r.id,url:URLS[x.fotoPronto],selo:'Da nossa cozinha',txt:'Feito por '+esc(nomeCerto(x.quem))+' em '+dataBR(x.data)})}
+  }
+  return out;
+}
+function renderHero(){
+  const ss=heroSlides(),sig=ss.map(s=>s.rec+s.url).join('|');
+  if(sig===heroSig&&$('slides').children.length)return;heroSig=sig;
+  if(!ss.length){
+    $('slides').innerHTML='<div class="slide sem on">'+PAO_SVG+'<div class="txt"><div><span class="selo">'+CHAPEU+'Receitas da Família</span><h2>Nosso caderno de receitas</h2><p>As fotos das receitas que a família fizer vão aparecer aqui, trocando sozinhas.</p></div></div></div>';
+    $('dots').innerHTML='';heroIdx=0;return}
+  heroIdx=Math.min(heroIdx,ss.length-1);
+  $('slides').innerHTML=ss.map((s,i)=>'<div class="slide'+(i===heroIdx?' on':'')+'" role="group" aria-roledescription="destaque" aria-label="'+(i+1)+' de '+ss.length+'"'+(i===heroIdx?'':' aria-hidden="true"')+'>'+
+    '<img src="'+esc(s.url)+'" alt="'+esc(nomeR(s.rec))+'"'+(i?' loading="lazy"':'')+'>'+
+    '<div class="txt"><div><span class="selo">'+s.selo+'</span><h2>'+esc(nomeR(s.rec))+'</h2><p>'+s.txt+'</p><button type="button" class="btn" data-ir="'+s.rec+'"'+(i===heroIdx?'':' tabindex="-1"')+'>Fazer esta receita</button></div></div></div>').join('');
+  $('dots').innerHTML=ss.length>1?ss.map((s,i)=>'<button type="button" data-d="'+i+'" aria-label="Destaque '+(i+1)+': '+esc(nomeR(s.rec))+'"'+(i===heroIdx?' class="on" aria-current="true"':'')+'></button>').join(''):'';
+}
+function heroVai(n){
+  const sl=$('slides').children;if(sl.length<2)return;
+  heroIdx=(n+sl.length)%sl.length;
+  [...sl].forEach((s,i)=>{const on=i===heroIdx;s.classList.toggle('on',on);s.toggleAttribute('aria-hidden',!on);const b=s.querySelector('button');if(b)b.tabIndex=on?0:-1});
+  [...$('dots').children].forEach((d,i)=>{d.classList.toggle('on',i===heroIdx);if(i===heroIdx)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});
+}
+setInterval(()=>{if(heroPausa||document.hidden||$('heroBox').classList.contains('hide'))return;heroVai(heroIdx+1)},6000);
+$('heroBox').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d){heroVai(+d.dataset.d);return}
+  const b=e.target.closest('[data-ir]');if(b)location.hash=b.dataset.ir});
+$('heroBox').addEventListener('pointerenter',()=>heroPausa=true);
+$('heroBox').addEventListener('pointerleave',()=>heroPausa=false);
+$('heroBox').addEventListener('focusin',()=>heroPausa=true);
+$('heroBox').addEventListener('focusout',()=>heroPausa=false);
+let toqueX=null;
+$('heroBox').addEventListener('touchstart',e=>{toqueX=e.touches[0].clientX;heroPausa=true},{passive:true});
+$('heroBox').addEventListener('touchend',e=>{if(toqueX!=null){const dx=e.changedTouches[0].clientX-toqueX;if(Math.abs(dx)>50)heroVai(heroIdx+(dx<0?1:-1))}toqueX=null;setTimeout(()=>heroPausa=false,4000)});
+function telaInicial(sim){$('heroBox').classList.toggle('hide',!sim);document.querySelector('header.top').classList.toggle('compacto',sim)}
 function mostrar(){
   $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
   $('quemEntrou').textContent=admin?'Você entrou como administrador.':'Você entrou com a senha da família.';
-  if(!logado){$('home').classList.add('hide');$('receita').classList.add('hide');$('pessoa').classList.add('hide');$('voltar').classList.add('hide');
+  if(!logado){telaInicial(false);$('home').classList.add('hide');$('receita').classList.add('hide');$('pessoa').classList.add('hide');$('voltar').classList.add('hide');
     $('titulo').textContent='Receitas da Família';$('sub').textContent='O caderno de receitas da família.';return}
   let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}
   if(id.startsWith('p/')){
-    pessoa=nomeCerto(id.slice(2));atual=null;
+    pessoa=nomeCerto(id.slice(2));atual=null;telaInicial(false);
     $('home').classList.add('hide');$('receita').classList.add('hide');$('pessoa').classList.remove('hide');$('voltar').classList.remove('hide');
     $('titulo').textContent=pessoa;$('sub').textContent='Receitas e memórias de '+pessoa+'.';document.title=pessoa+' · Receitas da Família';
     renderHist();window.scrollTo(0,0);return}
   pessoa=null;$('pessoa').classList.add('hide');
   const r=R.find(x=>x.id===id);
-  atual=r&&r.grupos?r:null;
+  atual=r&&r.grupos?r:null;telaInicial(!atual);
   $('home').classList.toggle('hide',!!atual);$('receita').classList.toggle('hide',!atual);$('voltar').classList.toggle('hide',!atual);
   if(!atual){$('titulo').textContent='Receitas da Família';$('sub').textContent='Escolha a receita, diga quanto vai fazer e siga as etapas com o relógio.';
     if(r){$('sub').textContent=r.nome+': esta receita ainda não foi cadastrada.'}
@@ -763,7 +881,7 @@ function renderHist(){
     return}
   if(atual){const h=REG.filter(x=>x.receita===atual.id);
     $('histR').innerHTML=h.length?h.slice(0,30).map(x=>linha(x,false)).join(''):'<li class="meta">Ninguém registrou ainda. Que tal ser o primeiro?</li>';return}
-  lista();
+  lista();renderHero();
   const total={};REG.forEach(x=>{const n=nomeCerto(x.quem);total[n]=(total[n]||0)+1});
   const gente=[...FAMILIA,...Object.keys(total).filter(n=>!FAMILIA.includes(n))];
   $('pessoas').innerHTML=gente.map(n=>{const c=total[n]||0;return '<a href="#p/'+encodeURIComponent(n)+'"><span class="av" aria-hidden="true">'+esc(n.charAt(0))+'</span>'+esc(n)+' <span class="cnt">'+(c?'· '+c:'')+'</span></a>'}).join('');
