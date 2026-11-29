@@ -32,6 +32,13 @@ button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}
 .rc{display:block;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;width:100%;color:var(--ink);font-weight:400}
 .rc:hover{border-color:var(--wheat)}
+.rc{overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.rc .tag{align-self:flex-start}
+.capa{display:block;margin:-16px -16px 12px;aspect-ratio:16/10;background:var(--wheatSoft);overflow:hidden;position:relative}
+.capa img{width:100%;height:100%;object-fit:cover;display:block}
+.capa.vazia{display:grid;place-items:center;color:var(--crust);font-family:"Baloo 2",sans-serif;font-size:56px;font-weight:700;opacity:.55}
+@media(prefers-color-scheme:dark){.capa.vazia{color:var(--wheat)}}
+.rc .capa small{display:block;position:absolute;left:8px;bottom:8px;margin:0;background:#000a;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
 .rc b{display:block;font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.15}
 .rc .by{display:block;margin-top:2px;font-weight:700;font-size:15px;color:var(--crust)}
 @media(prefers-color-scheme:dark){.rc .by{color:var(--wheat)}}
@@ -443,8 +450,13 @@ function ingHtml(r,k){
 
 /* ---------- navegação ---------- */
 let atual=null,logado=false,admin=false;
+function capa(r){
+  const x=REG.find(y=>y.receita===r.id&&y.fotoPronto&&URLS[y.fotoPronto]);
+  if(x)return '<span class="capa"><img loading="lazy" src="'+esc(URLS[x.fotoPronto])+'" alt="'+esc(r.nome)+' feito por '+esc(x.quem)+'"><small>'+esc(x.quem)+' · '+dataBR(x.data)+'</small></span>';
+  return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
+}
 function lista(){
-  $('lista').innerHTML=R.map(r=>'<button type="button" class="rc" data-id="'+r.id+'"><b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
+  $('lista').innerHTML=R.map(r=>'<button type="button" class="rc" data-id="'+r.id+'">'+capa(r)+'<b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
 }
 function mostrar(){
   $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
@@ -540,13 +552,16 @@ function renderHist(){
   $('stHome').textContent=st;$('stR').textContent=st;
   if(atual){const h=REG.filter(x=>x.receita===atual.id);
     $('histR').innerHTML=h.length?h.slice(0,30).map(x=>linha(x,false)).join(''):'<li class="meta">Ninguém registrou ainda. Que tal ser o primeiro?</li>';return}
+  lista();
   const mes=hoje().slice(0,7),cont={};
   REG.filter(x=>String(x.data).startsWith(mes)).forEach(x=>cont[x.quem]=(cont[x.quem]||0)+1);
   const rank=Object.entries(cont).sort((a,b)=>b[1]-a[1]),max=rank.length?rank[0][1]:1;
   $('placar').innerHTML=rank.length?rank.map(([n,c])=>'<div class="bar"><span>'+esc(n)+'</span><div class="track"><div class="fill" style="width:'+(c/max*100)+'%"></div></div><span class="c">'+c+'</span></div>').join(''):'<p class="note">Nenhuma receita feita este mês ainda.</p>';
   $('ultimos').innerHTML=REG.length?REG.slice(0,30).map(x=>linha(x,true)).join(''):'<li class="meta">O histórico está vazio.</li>';
 }
+let urlsDesde=Date.now();
 async function carregaFotos(){
+  if(Date.now()-urlsDesde>5*60*60*1000){for(const k in URLS)delete URLS[k];urlsDesde=Date.now()} // links valem 6 h
   const faltam=[...new Set(REG.flatMap(x=>[x.fotoPreparo,x.fotoPronto]).filter(p=>p&&!URLS[p]))];
   if(!faltam.length)return;
   const {data,error}=await sb.storage.from(BUCKET).createSignedUrls(faltam,60*60*6);
