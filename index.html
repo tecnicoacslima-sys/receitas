@@ -183,6 +183,8 @@ header.compacto #sub,header.compacto svg{display:none}
 .pessoas a:hover{outline:2px solid var(--wheat)}
 .av{width:36px;height:36px;border-radius:50%;background:var(--crust);color:var(--crustInk);display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-size:18px;flex:none}
 .av.temfoto{overflow:hidden;background:var(--wheatSoft)}
+button.av.zoom{min-height:0;padding:0;cursor:zoom-in}
+button.av.zoom:hover{filter:brightness(1.06)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .pTopo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
 .av.grande{width:104px;height:104px;font-size:48px;border:3px solid var(--wheat)}
@@ -887,7 +889,7 @@ function renderHist(){
   const st=modo==='carregando'?'Carregando o histórico…':modo==='erro'?'Não foi possível abrir o histórico agora. Verifique a internet e recarregue a página.':'';
   $('stHome').textContent=st;$('stR').textContent=st;$('stP').textContent=st;
   if(pessoa){
-    $('pAv').innerHTML=avatar(pessoa,'grande');
+    $('pAv').innerHTML=avatar(pessoa,'grande',true);
     $('pAdmin').classList.toggle('hide',!admin||!FAMILIA.includes(pessoa));
     const meus=REG.filter(x=>norm(x.quem)===norm(pessoa)),mes=hoje().slice(0,7);
     const dif=new Set(meus.map(x=>x.receita)).size,doMes=meus.filter(x=>String(x.data).startsWith(mes)).length;
@@ -935,7 +937,7 @@ function mestreCuca(ym){
   const empate=ch.quem.length>1;
   $('mestre').innerHTML='<div class="mestre">'+
     '<div class="fotoWrap">'+(fp?'<button type="button" class="foto" data-big="'+esc(fp)+'"><img src="'+esc(fp)+'" alt="'+esc(nomeR(ult.receita))+' feito por '+esc(ult.quem)+'"></button>':'<div class="foto">'+CHAPEU+'</div>')+
-    (ch.quem.some(n=>ROSTOS[n]&&URLS[ROSTOS[n]])?'<span class="carimbo">'+ch.quem.filter(n=>ROSTOS[n]&&URLS[ROSTOS[n]]).slice(0,3).map(n=>avatar(n)).join('')+'</span>':'')+'</div>'+
+    (ch.quem.some(n=>ROSTOS[n]&&URLS[ROSTOS[n]])?'<span class="carimbo">'+ch.quem.filter(n=>ROSTOS[n]&&URLS[ROSTOS[n]]).slice(0,3).map(n=>avatar(n,'',true)).join('')+'</span>':'')+'</div>'+
     '<div><div class="rot">'+CHAPEU+(empate?'Empate no ':'')+TITULO_DESTAQUE+' · '+mesN+'</div>'+
     '<div class="nome">'+ch.quem.map(n=>linkPessoa(n)).join(' e ')+'</div>'+
     '<p>'+(empate?'Cada um fez ':'Fez ')+'<b>'+ch.max+(ch.max===1?' receita':' receitas')+'</b> em '+mesN+'.</p>'+
@@ -962,8 +964,9 @@ async function carregaHist(){
 
 /* ---------- fotos de rosto ---------- */
 const ROSTOS={}; // nome -> caminho da foto no Supabase
-function avatar(n,cls){
+function avatar(n,cls,zoom){
   const nm=nomeCerto(n),p=ROSTOS[nm],u=p&&URLS[p];
+  if(u&&zoom)return '<button type="button" class="av temfoto zoom'+(cls?' '+cls:'')+'" data-big="'+esc(u)+'" aria-label="Ver a foto de '+esc(nm)+' maior"><img src="'+esc(u)+'" alt=""></button>';
   return u?'<span class="av temfoto'+(cls?' '+cls:'')+'" aria-hidden="true"><img src="'+esc(u)+'" alt=""></span>'
           :'<span class="av'+(cls?' '+cls:'')+'" aria-hidden="true">'+esc(nm.charAt(0))+'</span>';
 }
