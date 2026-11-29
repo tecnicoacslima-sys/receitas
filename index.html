@@ -106,6 +106,18 @@ form.reg .full{grid-column:1/-1}
 .msg{font-weight:700;color:var(--ok);margin-top:8px}
 .back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
 footer{text-align:center;padding:10px 16px 30px}
+/* pessoas */
+.pessoas{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pessoas a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 6px;border-radius:99px;background:var(--wheatSoft);color:var(--ink);text-decoration:none;font-weight:700}
+.pessoas a:hover{outline:2px solid var(--wheat)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--crust);color:var(--crustInk);display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-size:18px;flex:none}
+.pessoas .cnt{font-weight:400;color:var(--soft);font-size:14px}
+a.who{color:inherit;text-decoration:underline;text-decoration-color:var(--wheat);text-underline-offset:3px;text-decoration-thickness:2px}
+.bar a{color:inherit}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:clamp(30px,7vw,42px);line-height:1.1;color:var(--crust)}
+@media(prefers-color-scheme:dark){.stats b{color:var(--wheat)}}
+.stats span{font-size:15px;color:var(--soft)}
 /* lista de compras */
 ul.compra{list-style:none;padding:0;margin:10px 0 0}
 ul.compra li{border-bottom:1px dashed var(--line)}
@@ -175,12 +187,28 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
       <h2>O que vamos fazer hoje?</h2>
       <div class="grid" id="lista"></div>
       <div class="panel">
+        <h3>Quem cozinha na família</h3>
+        <p class="note">Toque num nome para ver as receitas e as memórias da pessoa.</p>
+        <div class="pessoas" id="pessoas"></div>
+      </div>
+      <div class="panel">
         <h3>Quem mais fez este mês</h3>
         <div class="board" id="placar"></div>
         <h3 style="margin-top:20px">Livro de memórias</h3>
         <p class="note">Quem fez, quando, e as fotos do preparo e da receita pronta.</p>
         <ul class="hist mems" id="ultimos"></ul>
         <p class="status" id="stHome"></p>
+      </div>
+    </section>
+
+    <section id="pessoa" class="hide">
+      <div class="panel"><div class="stats" id="pStats"></div></div>
+      <h2 style="margin-top:26px" id="pRecTit"></h2>
+      <div class="grid" id="pRec"></div>
+      <div class="panel">
+        <h3 id="pMemTit"></h3>
+        <ul class="hist mems" id="pMem"></ul>
+        <p class="status" id="stP"></p>
       </div>
     </section>
 
@@ -499,21 +527,33 @@ function ingHtml(r,k){
 }
 
 /* ---------- navegação ---------- */
-let atual=null,logado=false,admin=false;
+let atual=null,logado=false,admin=false,pessoa=null;
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const nomeCerto=n=>FAMILIA.find(f=>norm(f)===norm(n))||n;
+const linkPessoa=(n,cls)=>'<a'+(cls?' class="'+cls+'"':'')+' href="#p/'+encodeURIComponent(nomeCerto(n))+'">'+esc(nomeCerto(n))+'</a>';
+const ehDela=(r,n)=>new RegExp('\\b(do|da|de)\\s+'+norm(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(norm(r.autor));
 function capa(r){
   const x=REG.find(y=>y.receita===r.id&&y.fotoPronto&&URLS[y.fotoPronto]);
   if(x)return '<span class="capa"><img loading="lazy" src="'+esc(URLS[x.fotoPronto])+'" alt="'+esc(r.nome)+' feito por '+esc(x.quem)+'"><small>'+esc(x.quem)+' · '+dataBR(x.data)+'</small></span>';
   return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
 }
-function lista(){
-  $('lista').innerHTML=R.map(r=>'<button type="button" class="rc" data-id="'+r.id+'">'+capa(r)+'<b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
+function lista(){$('lista').innerHTML=cartoes(R)}
+function cartoes(rs){
+  return rs.map(r=>'<button type="button" class="rc" data-id="'+r.id+'">'+capa(r)+'<b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
 }
 function mostrar(){
   $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
   $('quemEntrou').textContent=admin?'Você entrou como administrador.':'Você entrou com a senha da família.';
-  if(!logado){$('home').classList.add('hide');$('receita').classList.add('hide');$('voltar').classList.add('hide');
+  if(!logado){$('home').classList.add('hide');$('receita').classList.add('hide');$('pessoa').classList.add('hide');$('voltar').classList.add('hide');
     $('titulo').textContent='Receitas da Família';$('sub').textContent='O caderno de receitas da família.';return}
-  const id=location.hash.slice(1), r=R.find(x=>x.id===id);
+  let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}
+  if(id.startsWith('p/')){
+    pessoa=nomeCerto(id.slice(2));atual=null;
+    $('home').classList.add('hide');$('receita').classList.add('hide');$('pessoa').classList.remove('hide');$('voltar').classList.remove('hide');
+    $('titulo').textContent=pessoa;$('sub').textContent='Receitas e memórias de '+pessoa+'.';document.title=pessoa+' · Receitas da Família';
+    renderHist();window.scrollTo(0,0);return}
+  pessoa=null;$('pessoa').classList.add('hide');
+  const r=R.find(x=>x.id===id);
   atual=r&&r.grupos?r:null;
   $('home').classList.toggle('hide',!!atual);$('receita').classList.toggle('hide',!atual);$('voltar').classList.toggle('hide',!atual);
   if(!atual){$('titulo').textContent='Receitas da Família';$('sub').textContent='Escolha a receita, diga quanto vai fazer e siga as etapas com o relógio.';
@@ -592,6 +632,7 @@ $('compraCopia').addEventListener('click',async()=>{const t=textoCompras();
   try{await navigator.clipboard.writeText(t);$('compraMsg').textContent='Copiada! É só colar no WhatsApp.'}
   catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');$('compraMsg').textContent='Copiada! É só colar no WhatsApp.'}catch(er){$('compraMsg').textContent='Não deu para copiar neste aparelho.'}a.remove()}});
 $('lista').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)location.hash=b.dataset.id});
+$('pRec').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)location.hash=b.dataset.id});
 $('voltar').addEventListener('click',()=>{location.hash='inicio'});
 $('base').addEventListener('input',()=>atual&&atualizar());
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('base').value=b.dataset.v;atualizar()}});
@@ -680,18 +721,32 @@ function slot(x,kind,rot){
   return '<label class="ph add">+ '+rot+'<input type="file" accept="image/*" hidden data-add="'+esc(x._id)+'" data-kind="'+kind+'"></label>';
 }
 function linha(x,comReceita){
-  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div><span class="who">'+esc(x.quem)+'</span>'+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'</div>'+(admin?'<button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button>':'')+'</li>';
+  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div>'+linkPessoa(x.quem,'who')+''+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'</div>'+(admin?'<button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button>':'')+'</li>';
 }
 function renderHist(){
   const st=modo==='carregando'?'Carregando o histórico…':modo==='erro'?'Não foi possível abrir o histórico agora. Verifique a internet e recarregue a página.':'';
-  $('stHome').textContent=st;$('stR').textContent=st;
+  $('stHome').textContent=st;$('stR').textContent=st;$('stP').textContent=st;
+  if(pessoa){
+    const meus=REG.filter(x=>norm(x.quem)===norm(pessoa)),mes=hoje().slice(0,7);
+    const dif=new Set(meus.map(x=>x.receita)).size,doMes=meus.filter(x=>String(x.data).startsWith(mes)).length;
+    $('pStats').innerHTML='<div><b>'+meus.length+'</b><span>'+(meus.length===1?'receita feita':'receitas feitas')+'</span></div><div><b>'+doMes+'</b><span>neste mês</span></div><div><b>'+dif+'</b><span>'+(dif===1?'receita diferente':'receitas diferentes')+'</span></div>';
+    const suas=R.filter(r=>ehDela(r,pessoa));
+    $('pRecTit').textContent=suas.length?'Receitas '+(suas[0].autor.match(/^(do|da)/i)||['de'])[0].toLowerCase()+' '+pessoa:'';
+    $('pRecTit').classList.toggle('hide',!suas.length);
+    $('pRec').innerHTML=cartoes(suas);
+    $('pMemTit').textContent='Memórias de '+pessoa;
+    $('pMem').innerHTML=meus.length?meus.slice(0,60).map(x=>linha(x,true)).join(''):'<li class="meta">'+esc(pessoa)+' ainda não registrou nenhuma receita. Que tal escolher uma e fazer junto?</li>';
+    return}
   if(atual){const h=REG.filter(x=>x.receita===atual.id);
     $('histR').innerHTML=h.length?h.slice(0,30).map(x=>linha(x,false)).join(''):'<li class="meta">Ninguém registrou ainda. Que tal ser o primeiro?</li>';return}
   lista();
+  const total={};REG.forEach(x=>{const n=nomeCerto(x.quem);total[n]=(total[n]||0)+1});
+  const gente=[...FAMILIA,...Object.keys(total).filter(n=>!FAMILIA.includes(n))];
+  $('pessoas').innerHTML=gente.map(n=>{const c=total[n]||0;return '<a href="#p/'+encodeURIComponent(n)+'"><span class="av" aria-hidden="true">'+esc(n.charAt(0))+'</span>'+esc(n)+' <span class="cnt">'+(c?'· '+c:'')+'</span></a>'}).join('');
   const mes=hoje().slice(0,7),cont={};
-  REG.filter(x=>String(x.data).startsWith(mes)).forEach(x=>cont[x.quem]=(cont[x.quem]||0)+1);
+  REG.filter(x=>String(x.data).startsWith(mes)).forEach(x=>{const n=nomeCerto(x.quem);cont[n]=(cont[n]||0)+1});
   const rank=Object.entries(cont).sort((a,b)=>b[1]-a[1]),max=rank.length?rank[0][1]:1;
-  $('placar').innerHTML=rank.length?rank.map(([n,c])=>'<div class="bar"><span>'+esc(n)+'</span><div class="track"><div class="fill" style="width:'+(c/max*100)+'%"></div></div><span class="c">'+c+'</span></div>').join(''):'<p class="note">Nenhuma receita feita este mês ainda.</p>';
+  $('placar').innerHTML=rank.length?rank.map(([n,c])=>'<div class="bar"><span>'+linkPessoa(n)+'</span><div class="track"><div class="fill" style="width:'+(c/max*100)+'%"></div></div><span class="c">'+c+'</span></div>').join(''):'<p class="note">Nenhuma receita feita este mês ainda.</p>';
   $('ultimos').innerHTML=REG.length?REG.slice(0,30).map(x=>linha(x,true)).join(''):'<li class="meta">O histórico está vazio.</li>';
 }
 let urlsDesde=Date.now();
