@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7a3e1d">
+<title>Receitas da Família</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf3,#1a130f);--ink:light-dark(#2b1a10,#f6ead9);--soft:light-dark(#6d5646,#c9b39d);
+--crust:#7a3e1d;--crustInk:#fff6ea;--wheat:#f0b43c;--wheatSoft:light-dark(#fdf0d2,#3a2a14);
+--card:light-dark(#ffffff,#261c16);--line:light-dark(#ecdcc6,#3c2e24);--red:#c8372d;--ok:light-dark(#2f6b3a,#8fd19e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:28px}h3{font-size:20px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header.top{background:var(--crust);color:var(--crustInk)}
+header.top .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between}
+header.top p{margin:6px 0 0;color:#f3d9bd}
+header svg{flex:none;width:clamp(90px,18vw,150px);height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.btn{background:var(--crust);color:var(--crustInk)}.btn2{background:var(--wheatSoft);color:var(--ink)}
+.ghost{background:transparent;color:var(--soft);text-decoration:underline;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}
+.rc{display:block;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;width:100%;color:var(--ink);font-weight:400}
+.rc:hover{border-color:var(--wheat)}
+.rc b{display:block;font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.15}
+.rc .by{display:block;margin-top:2px;font-weight:700;font-size:15px;color:var(--crust)}
+@media(prefers-color-scheme:dark){.rc .by{color:var(--wheat)}}
+.rc small{color:var(--soft);display:block;margin-top:4px;font-size:14px}
+.tag{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--wheatSoft)}
+.tag.off{background:transparent;border:1px dashed var(--line);color:var(--soft)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.scale{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.scale label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.num{width:150px;font-size:26px;font-weight:700;padding:6px 12px;border:2px solid var(--wheat);border-radius:12px;background:var(--bg)}
+.yield{font-size:18px}.yield strong{font-family:"Baloo 2",sans-serif;font-size:30px;color:var(--crust)}
+@media(prefers-color-scheme:dark){.yield strong{color:var(--wheat)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:40px;padding:6px 12px;font-size:15px}
+ul.ing{list-style:none;padding:0;margin:10px 0 0}
+ul.ing li{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+ul.ing .q{font-weight:700;text-align:right}
+.note{font-size:15px;color:var(--soft);margin:8px 0 0}
+.warn{background:var(--wheatSoft);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:16px}
+.warn ol{margin:6px 0 0;padding-left:22px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.n{width:40px;height:40px;border-radius:50%;background:var(--crust);color:var(--crustInk);display:grid;place-items:center;font-weight:700;font-family:"Baloo 2",sans-serif;font-size:20px}
+.step p{margin:4px 0 0}
+.time{font-size:14px;font-weight:700;color:var(--soft);margin-top:6px}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:14px;background:var(--wheatSoft)}
+.clock{font-family:"Baloo 2",sans-serif;font-size:34px;font-weight:700;min-width:4.2em;font-variant-numeric:tabular-nums;line-height:1}
+.timer button{min-height:44px;padding:6px 12px}
+.timer.done{background:var(--red);color:#fff;animation:pulse 1s infinite}
+.timer.done button{background:#fff;color:var(--red)}
+@keyframes pulse{50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.timer.done{animation:none}}
+.tip{border-left:4px solid var(--wheat);padding:6px 12px;margin-top:12px;font-size:16px}
+form.reg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:12px}
+form.reg label,#loginForm label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+form.reg input,form.reg textarea,#loginForm input{width:100%;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+form.reg .full{grid-column:1/-1}
+#loginForm{display:grid;gap:12px;max-width:360px;margin-top:12px}
+.err{font-weight:700;color:var(--red);margin-top:4px}
+.hist{list-style:none;padding:0;margin:10px 0 0}
+.hist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.hist .who{font-weight:700}.hist .meta{color:var(--soft);font-size:15px}
+.hist .del{font-size:14px;min-height:36px;padding:4px 8px}
+.board{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em;gap:10px;align-items:center}
+.bar .track{height:22px;background:var(--wheatSoft);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;background:var(--wheat);border-radius:99px}
+.bar .c{text-align:right;font-weight:700}
+.mems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.mem{display:flex!important;flex-direction:column;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:16px;padding:10px!important}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--wheatSoft);padding:0;min-height:0;border:0;color:var(--soft);font-size:13px;font-weight:700;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:6px;bottom:6px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+.ph.vazio{display:grid;place-items:center;text-align:center;cursor:default}
+.ph.add{display:grid;place-items:center;text-align:center;border:2px dashed var(--line)}
+.ph.add:focus-within{outline:3px solid var(--wheat)}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:120px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:700;color:var(--soft);overflow:hidden;background:var(--bg)}
+.pick img{width:100%;height:160px;object-fit:cover}
+.pick:focus-within{outline:3px solid var(--wheat)}
+.lbl{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+#lb{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:10;padding:16px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:92vh;border-radius:12px}
+.status{font-size:14px;color:var(--soft);margin-top:10px}
+.msg{font-weight:700;color:var(--ok);margin-top:8px}
+.back{background:transparent;color:var(--crustInk);border:2px solid #f3d9bd55;margin-bottom:12px}
+footer{text-align:center;padding:10px 16px 30px}
+.hide{display:none!important}
+@media(max-width:600px){header svg{display:none}ul.ing li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.clock{font-size:30px}}
+</style>
+</head>
+<body>
+
+<header class="top band">
+  <div class="wrap">
+    <div>
+      <button class="back hide" id="voltar" type="button">← Todas as receitas</button>
+      <h1 id="titulo">Receitas da Família</h1>
+      <p id="sub">Escolha a receita, diga quanto vai fazer e siga as etapas com o relógio.</p>
+    </div>
+    <svg viewBox="0 0 160 110" aria-hidden="true">
+      <ellipse cx="80" cy="100" rx="70" ry="7" fill="#00000033"/>
+      <path d="M14 78c0-34 30-58 66-58s66 24 66 58c0 12-10 18-22 18H36c-12 0-22-6-22-18z" fill="#c9782f"/>
+      <path d="M22 70c4-26 28-44 58-44s54 18 58 44" fill="none" stroke="#e9a85a" stroke-width="5" stroke-linecap="round"/>
+      <g stroke="#7a3e1d" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 40l10 22"/><path d="M76 34l8 24"/><path d="M102 38l6 22"/></g>
+      <path d="M24 86h112" stroke="#9a5424" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section id="login" class="hide">
+      <div class="panel">
+        <h2>Entrar</h2>
+        <p class="note">Digite a senha da família. Ela só é pedida uma vez em cada aparelho.</p>
+        <form id="loginForm">
+          <div><label for="lSenha">Senha da família</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
+          <div><button class="btn" type="submit" id="lBtn">Entrar</button><div class="err" id="lErr"></div></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="home" class="hide">
+      <h2>O que vamos fazer hoje?</h2>
+      <div class="grid" id="lista"></div>
+      <div class="panel">
+        <h3>Quem mais fez este mês</h3>
+        <div class="board" id="placar"></div>
+        <h3 style="margin-top:20px">Livro de memórias</h3>
+        <p class="note">Quem fez, quando, e as fotos do preparo e da receita pronta.</p>
+        <ul class="hist mems" id="ultimos"></ul>
+        <p class="status" id="stHome"></p>
+      </div>
+    </section>
+
+    <section id="receita" class="hide">
+      <div class="panel">
+        <div class="scale">
+          <div>
+            <label for="base" id="baseLbl">Farinha de trigo (g)</label>
+            <input class="num" id="base" type="number" inputmode="numeric" min="1" step="50">
+          </div>
+          <div class="yield">Rende <strong id="rend">3</strong> <span id="rendU"></span></div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <p class="note" id="baseNote"></p>
+      </div>
+
+      <div class="panel"><h2>Ingredientes</h2><div id="ings"></div><div id="avisos"></div></div>
+      <div class="panel"><h2>Modo de preparo</h2>
+        <p class="note">Os tempos não mudam com a quantidade. Deixe esta tela aberta para o alarme tocar.</p>
+        <div id="passos"></div><div id="dicas"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Fiz esta receita!</h2>
+        <form class="reg" id="form">
+          <div><label for="fQuem">Quem fez</label><input id="fQuem" list="nomes" required maxlength="40" autocomplete="off"></div>
+          <div><label for="fData">Data</label><input id="fData" type="date" required></div>
+          <div><label for="fQtd" id="fQtdLbl">Farinha usada (g)</label><input id="fQtd" type="number" min="1" required></div>
+          <div><label for="fRend">Quanto rendeu</label><input id="fRend" maxlength="40"></div>
+          <div><span class="lbl">Foto do preparo (opcional)</span><label class="pick" id="pk1"><input type="file" accept="image/*" id="fFoto1" hidden><span>Tirar ou escolher foto</span></label></div>
+          <div><span class="lbl">Foto pronta (opcional)</span><label class="pick" id="pk2"><input type="file" accept="image/*" id="fFoto2" hidden><span>Tirar ou escolher foto</span></label></div>
+          <div class="full"><label for="fObs">Observação (opcional)</label><textarea id="fObs" rows="2" maxlength="200"></textarea></div>
+          <div class="full"><button class="btn" type="submit" id="salvar">Anotar no histórico</button><div class="msg" id="msg"></div></div>
+        </form>
+        <datalist id="nomes"></datalist>
+        <h3 style="margin-top:20px">Memórias desta receita</h3>
+        <ul class="hist mems" id="histR"></ul>
+        <p class="status" id="stR"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer id="rodape" class="hide"><button type="button" class="ghost" id="sair">Sair deste aparelho</button></footer>
+
+<div id="lb" class="hide" role="dialog" aria-label="Foto ampliada"><img alt=""></div>
+<script>
+{
+/* ---------- Supabase ---------- */
+const SB_URL='https://uydfzmeamiqogrlndumu.supabase.co';
+const SB_KEY='sb_publishable_5vtI_O4b_KtK2dPfvIdhNQ_RGhUYK1F';
+const EMAIL_FAMILIA='tantofazpasseidireto@gmail.com';
+const BUCKET='fotos';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+
+const R = [
+ {id:'pao', autor:'do Antônio', nome:'Pão caseiro', desc:'Com fermento esponja e margarina',
+  base:{nome:'Farinha de trigo total', u:'g', v:1300, step:100, chips:[650,1300,1950,2600]},
+  rend:{q:3, u:'pães grandes'},
+  baseNote:'1.300 g = 300 g na esponja + 1.000 g na massa. Dá 3 pães numa forma de bolo grande.',
+  grupos:[
+   {t:'Etapa 1 — Fermento tipo esponja', itens:[
+     {q:300,u:'g',n:'farinha de trigo'},{q:300,u:'ml',n:'leite morno'},
+     {q:2,u:'cs',n:'açúcar'},{q:10,u:'g',n:'fermento biológico seco',alt:{q:20,n:'fresco'}}]},
+   {t:'Etapa 2 — Massa principal', itens:[
+     {q:1000,u:'g',n:'farinha de trigo',res:[100,150]},{q:3,u:'un',n:'ovos',s:'ovo'},
+     {q:680,u:'ml',n:'água + leite'},{q:2,u:'cs',n:'margarina derretida'},
+     {q:1,u:'cc',n:'sal'},{q:3,u:'cs',n:'açúcar'}]}],
+  avisos:['<b>Ordem certa na etapa 2:</b><ol><li>Misture bem todos os ingredientes da etapa 2 até a massa ficar homogênea.</li><li>Só depois incorpore a esponja já crescida.</li><li>Só então comece a sovar.</li><li>Na sova, ajuste a farinha aos poucos (1 colher de sopa por vez) até desgrudar das mãos, mas continuar macia.</li></ol><p class="note">O sal diluído antes de tocar a esponja não inibe o fermento; margarina e açúcar se espalham por igual; a esponja encontra um ambiente uniforme e a fermentação fica mais previsível.</p>'],
+  passos:[
+   {t:'Esponja', d:'Misture a farinha, o leite morno, o açúcar e o fermento da etapa 1. Cubra e deixe descansar até dobrar e ficar espumada.', min:40, max:60},
+   {t:'Mistura da etapa 2', d:'Em uma tigela grande, misture todos os ingredientes da etapa 2 até ficar homogêneo.'},
+   {t:'Juntar e sovar', d:'Incorpore a esponja à mistura e sove até a massa ficar lisa e elástica. Ajuste com farinha aos poucos, se precisar.', livre:true},
+   {t:'Primeira fermentação', d:'Cubra e deixe crescer até dobrar.', min:60, max:90, dica:true},
+   {t:'Modelar e crescer na forma', d:'Modele (cilindre e divida), coloque na forma untada e deixe crescer.', min:40, max:50, dica:true},
+   {t:'Assar', d:'Asse a 180–190 °C até dourar e soar oco ao bater embaixo. Antes de ligar o forno, tire a forma com água, se usou.', min:35, max:45}],
+  dicas:['<b>Dia frio ou fim de dia:</b> coloque uma forma de bolo no forno (desligado) com 1,5 l de água quente e deixe a bacia da massa em cima dela. Repita na hora do pão enformado crescer. Tire a forma com água antes de ligar o forno.']},
+ {id:'bolo-simples', autor:'da Rosangela', nome:'Bolo caseiro simples', desc:'Forma 25 × 35 × 6 cm',
+  base:{nome:'Farinha de trigo', u:'g', v:450, step:50, chips:[225,450,900]},
+  rend:{q:1, u:'forma(s) de 25 × 35 cm'},
+  baseNote:'450 g (≈ 3 ¾ xícaras) de farinha enchem a forma de 25 × 35 × 6 cm.',
+  grupos:[
+   {t:'Ingredientes', itens:[
+     {q:4,u:'un',r:[4,5],n:'ovos inteiros <span class="note">(conforme o tamanho)</span>',s:'ovo inteiro'},
+     {q:300,u:'g',n:'açúcar',eq:{q:1.5,u:'xic'}},
+     {q:6,u:'cs',n:'margarina em temperatura ambiente'},
+     {q:360,u:'ml',n:'leite integral',eq:{q:1.5,u:'xic'}},
+     {q:1.5,u:'cs',n:'essência de baunilha'},
+     {q:450,u:'g',n:'farinha de trigo',eq:{q:3.75,u:'xic'}},
+     {q:1.5,u:'cs',n:'fermento químico em pó'},
+     {q:1,u:'pit',n:'sal'},
+     {u:'gosto',n:'achocolatado em pó para polvilhar <span class="note">(opcional)</span>'}]}],
+  passos:[
+   {t:'Ovos e açúcar', d:'Bata muito bem os ovos com o açúcar, no fouet ou na batedeira.'},
+   {t:'Sal e margarina', d:'Adicione o sal e a margarina e misture até ficar homogêneo.'},
+   {t:'Leite e baunilha', d:'Acrescente o leite e a baunilha e mexa de novo.'},
+   {t:'Farinha', d:'Adicione a farinha aos poucos, mexendo a cada vez para não empelotar.'},
+   {t:'Fermento', d:'Por último, adicione o fermento e misture delicadamente.'},
+   {t:'Enformar', d:'Despeje na forma untada e enfarinhada. Se quiser, polvilhe achocolatado e faça desenhos com um palito.'},
+   {t:'Assar', d:'Asse em forno preaquecido a 180 °C. Como a forma é funda, pode levar um pouco mais. Faça o teste do palito.', min:35, max:40}]},
+ {id:'bolo-chocolate', autor:'da Rosangela', nome:'Bolo prestígio com calda', desc:'Massa de chocolate, recheio de coco, calda e ganache · forma 25 × 35 × 6 cm',
+  base:{nome:'Farinha de trigo da massa', u:'g', v:450, step:50, chips:[225,450,900]},
+  rend:{q:1, u:'forma(s) de 25 × 35 cm'},
+  baseNote:'450 g (≈ 3 ¾ xícaras) de farinha para a forma de 25 × 35 × 6 cm. Recheio, calda e cobertura acompanham a mesma proporção.',
+  grupos:[
+   {t:'Massa', itens:[
+     {q:5,u:'un',n:'ovos',s:'ovo'},{q:2.5,u:'xic',n:'açúcar'},
+     {q:450,u:'g',n:'farinha de trigo',eq:{q:3.75,u:'xic'}},
+     {q:1.25,u:'xic',n:'leite'},{q:1.25,u:'xic',n:'óleo'},
+     {q:1.25,u:'cs',n:'fermento em pó'},{q:4,u:'cs',n:'chocolate em pó'}]},
+   {t:'Recheio de coco', itens:[
+     {q:1.5,u:'lata',n:'leite condensado <b>de verdade</b> <span class="note">(mistura láctea ou "emulsão semelhante" não funciona)</span>'},{q:150,u:'g',n:'coco ralado'},{q:1.5,u:'cs',n:'manteiga'}]},
+   {t:'Calda', itens:[
+     {q:1,u:'xic',n:'leite'},{q:4,u:'cs',n:'achocolatado em pó <span class="note">(ou chocolate em pó)</span>'}]},
+   {t:'Cobertura', itens:[
+     {q:1.5,u:'lata',n:'creme de leite'},{q:300,u:'g',n:'chocolate ao leite picado'},{u:'gosto',n:'coco ralado para decorar'}]}],
+  avisos:['<b>Atenção ao comprar:</b> o recheio precisa de leite condensado de verdade. Produtos com nome parecido (mistura láctea condensada, "emulsão semelhante") não dão o ponto de desgrudar da panela. Confira o rótulo.'],
+  passos:[
+   {t:'Massa', d:'Bata os ovos com o açúcar até ficar cremoso. Adicione o óleo e o leite aos poucos. Em outra tigela, peneire juntos a farinha e o chocolate e incorpore delicadamente à mistura líquida. Por último, o fermento.'},
+   {t:'Assar a massa', d:'Asse em forno preaquecido a 180 °C. Depois deixe esfriar bem antes de montar.', min:40, max:45},
+   {t:'Recheio de coco', d:'Leve ao fogo o leite condensado, o coco e a manteiga, mexendo até desgrudar do fundo. Reserve.'},
+   {t:'Calda', d:'Misture o leite com o achocolatado e leve ao fogo até aquecer bem.'},
+   {t:'Cobertura', d:'Derreta o chocolate e misture com o creme de leite até formar um ganache brilhante.'},
+   {t:'Montagem', d:'Com o bolo frio, corte ao meio na horizontal. Fure com um garfo e regue bem com a calda. Espalhe o recheio de coco na primeira metade, coloque a outra por cima, regue mais calda e cubra com o ganache. Finalize com coco ralado.'},
+   {t:'Geladeira', d:'Leve à geladeira por pelo menos 1 hora antes de servir.', min:60, max:60}],
+  dicas:['<b>Massa grossa:</b> na forma de 6 cm a massa fica alta, ótima para rechear. Se preferir camadas mais finas, corte em três discos em vez de dois, ou asse em duas formas menores.']},
+ {id:'bolacha', autor:'da Derci', nome:'Bolacha caseira', desc:'Com óleo de soja e sal amoníaco · na máquina ou cortada com copo',
+  base:{nome:'Farinha de trigo total', u:'g', v:1500, step:250, chips:[750,1500,2250,3000]},
+  rend:{q:1, u:'balde(s) de 18 l'},
+  baseNote:'1.500 g de farinha enchem um balde de 18 litros de bolacha.',
+  grupos:[
+   {t:'Ingredientes', itens:[
+     {q:1500,u:'g',n:'farinha de trigo <span class="note">— não é obrigatório usar toda</span>'},
+     {q:360,u:'g',n:'açúcar refinado',eq:{q:2,u:'xic'}},
+     {q:4,u:'un',n:'ovos',s:'ovo'},
+     {q:200,u:'ml',n:'óleo de soja',eq:{q:1,u:'copo'}},
+     {q:200,u:'ml',n:'leite integral',eq:{q:1,u:'copo'}},
+     {q:100,u:'g',n:'coco ralado <span class="note">(opcional)</span>'},
+     {q:120,u:'g',n:'fubá <span class="note">(opcional, ou a mesma quantidade de farinha)</span>'},
+     {q:200,u:'g',n:'amido de milho <span class="note">(opcional, ou a mesma quantidade de farinha)</span>'},
+     {q:20,u:'g',n:'sal amoníaco',eq:{q:4,u:'cs',t:'rasas'}},
+     {q:24,u:'g',n:'fermento químico em pó (pó Royal)',eq:{q:4,u:'cs'}}]}],
+  avisos:['<b>Pontos de atenção</b><ol><li><b>Margarina no lugar do óleo:</b> use 180–200 g de margarina derretida para cada 200 ml de óleo e reduza um pouco o leite, colocando conforme precisar.</li><li><b>Opcionais:</b> sem coco, fubá ou amido, use a mesma quantidade de farinha. A bolacha fica um pouco mais firme.</li><li><b>Sal amoníaco:</b> o cheiro forte no forno é normal e some quando a bolacha esfria. Deixe a cozinha ventilada.</li><li><b>Por que tem pó Royal:</b> antes a receita era só com sal amoníaco. Com um pouco de pó Royal e menos sal amoníaco, a bolacha ficou mais macia e com menos cheiro.</li></ol>'],
+  passos:[
+   {t:'Bater ovos e açúcar', d:'Bata os ovos com o açúcar até virar um creme claro e fofo.'},
+   {t:'Dissolver os fermentos', d:'Dissolva o sal amoníaco em metade do leite morno e o fermento químico no restante do leite. Junte os dois ao creme de ovos e mexa bem.'},
+   {t:'Óleo e opcionais', d:'Acrescente o óleo, o coco ralado, o fubá e o amido de milho e misture até incorporar.'},
+   {t:'Farinha', d:'Adicione a farinha aos poucos, sovando até a massa desgrudar das mãos. Não é obrigatório usar toda a farinha.'},
+   {t:'Modelar', d:'Modele as bolachas na máquina ou abra a massa e corte com um copo.'},
+   {t:'Assar', d:'Asse em forno preaquecido a 180 °C até dourar levemente na base. A cada nova fornada, toque em Zerar e inicie de novo.', min:30, max:30}]},
+ {id:'panetone', autor:'do Guga e do Antônio', nome:'Panetone caseiro com mel', desc:'Versão 2 · esponja de um dia para o outro · 6 peças de 500 g',
+  base:{nome:'Farinha de trigo total', u:'g', v:1400, step:100, chips:[700,1400,2100]},
+  rend:{q:6, u:'panetones de 500 g'},
+  baseNote:'1.400 g = 200 g na esponja + 1.200 g na massa. Comece na noite anterior.',
+  grupos:[
+   {t:'Esponja (noite anterior)', itens:[
+     {q:200,u:'g',n:'farinha de trigo'},{q:5,u:'g',n:'fermento biológico seco'},
+     {q:150,u:'ml',n:'leite em temperatura ambiente (não morno)'},{q:1,u:'cs',n:'mel'}]},
+   {t:'Massa (no dia seguinte)', itens:[
+     {q:1200,u:'g',n:'farinha de trigo'},{q:30,u:'g',n:'fermento biológico seco'},
+     {q:250,u:'ml',n:'leite morno'},{q:300,u:'g',n:'mel'},
+     {q:6,u:'un',n:'ovos inteiros, em temperatura ambiente',s:'ovo inteiro, em temperatura ambiente'},
+     {q:4,u:'un',n:'gemas',s:'gema'},{q:300,u:'g',n:'margarina amolecida'},
+     {q:2,u:'cs',n:'aroma de panetone'},{q:2,u:'un',n:'limões (só as raspas)',s:'limão (só as raspas)'},
+     {q:1,u:'cc',n:'sal (opcional)'},{q:440,u:'g',n:'gotas de chocolate congeladas, ou recheio à escolha'}]}],
+  avisos:['<b>Sobre esta versão:</b> a esponja fica de um dia para o outro na geladeira, 2 ovos viraram 4 gemas, tem mais mel, metade do sal e um pouco mais de margarina. Isso tira o gosto de pão. O aroma é concentrado: não passe da dose do rótulo.<p class="note">Recheio: gotas de chocolate, frutas cristalizadas, uva-passa ou misturado, cerca de 70 g por panetone. Com Nutella, pouco e só em fios, e esfriar em pé.</p>'],
+  passos:[
+   {t:'Fazer a esponja', d:'Na noite anterior, misture os ingredientes da esponja num pote com espaço para triplicar, bem tampado. <b>Não espere dobrar:</b> leve à geladeira logo em seguida, ou no máximo 30 minutos depois, quando surgirem as primeiras bolhinhas. É essa etapa que dá o aroma de panetone de padaria.<span class="tip" style="display:block">Se de manhã ela estiver murcha (cresceu e baixou), pode usar assim mesmo. Na próxima vez, use uns 3 g de fermento na esponja em vez de 5 g. Use também o despertador do celular: o alarme da página só toca se ela ficar aberta.</span>', min:720, max:720},
+   {t:'Tirar a esponja da geladeira', d:'No dia seguinte, deixe a esponja voltar à temperatura ambiente. Ela deve estar crescida e cheia de bolhas.', min:30, max:30},
+   {t:'Ativar o fermento', d:'Dissolva o fermento da massa no leite morno da massa e deixe espumar.', min:10, max:10},
+   {t:'Juntar os líquidos', d:'Junte à esponja o fermento ativado, os ovos, as gemas, o mel da massa, o aroma e as raspas de limão. Misture bem.'},
+   {t:'Acrescentar a farinha', d:'Acrescente a farinha da massa aos poucos, junto com o sal. A massa fica mole por causa das gemas e do mel. É normal: não coloque farinha extra.'},
+   {t:'Sovar com a margarina', d:'Adicione a margarina aos poucos e sove até a massa ficar lisa e elástica. Se ficar pesado na mão, divida em duas e sove cada metade separada.', min:20, max:20},
+   {t:'Primeira fermentação', d:'Coloque numa tigela untada, cubra e deixe dobrar. Como a esponja estava gelada, pode demorar um pouco mais.', min:105, max:105},
+   {t:'Rechear e modelar', d:'Divida a massa em partes de cerca de 550 g. Abra cada uma, espalhe o recheio e dobre sem sovar demais. Faça bolas e coloque nas formas.'},
+   {t:'Segunda fermentação', d:'Deixe crescer até a massa chegar na altura da borda das formas. Enquanto isso, preaqueça o forno a 180 °C.', min:75, max:75},
+   {t:'Fazer o corte', d:'Faça o corte em cruz no topo e coloque um pedacinho de margarina no centro.'},
+   {t:'Assar', d:'Asse a 180 °C com dois dedos de espaço entre as formas. Não abra o forno nos primeiros 20 minutos. Depois de uns 25 minutos, gire as formas e troque as do fundo com as da frente. Se o topo escurecer, cubra com papel-alumínio. O palito comprido no centro deve sair limpo.', min:45, max:45},
+   {t:'Esfriar', d:'Gotas, frutas e uva-passa esfriam de cabeça para baixo, presos com palitos de churrasco. Os de Nutella esfriam em pé, senão o miolo se solta.', min:60, max:60},
+   {t:'Guardar', d:'Bem frios, guarde cada um em saco plástico fechado com um algodão com 2 ou 3 gotas de aroma, sem encostar na massa. No dia seguinte a casca fica macia e o aroma mais forte.'}]},
+ {id:'pizza', autor:'da Rayssa', nome:'Massa de pizza de liquidificador', desc:'Massa fina · forma grande (Ø 34 cm), pequena (Ø 30 cm) ou as duas',
+  base:{nome:'Farinha de trigo', u:'g', v:240, step:10, chips:[{v:240,l:'Forma grande · Ø 34 cm'},{v:187,l:'Forma pequena · Ø 30 cm'},{v:427,l:'As duas formas'}]},
+  rend:{q:908, u:'cm² de massa', int:true},
+  baseNote:'Escolha a forma acima. Grande: raio 17 cm, borda de 1 cm (908 cm²). Pequena: raio 15 cm, borda de 0,5 cm (707 cm²). Nas duas ao mesmo tempo, coloque um pouco mais da metade da massa na grande (56%) e o resto na pequena (44%).',
+  grupos:[
+   {t:'Ingredientes', itens:[
+     {q:2,u:'un',n:'ovos',s:'ovo'},
+     {q:240,u:'ml',n:'leite',eq:{q:1,u:'xic'}},
+     {q:120,u:'ml',n:'óleo',eq:{q:0.5,u:'xic'}},
+     {q:1,u:'cc',n:'sal'},
+     {q:1,u:'cs',n:'açúcar'},
+     {q:240,u:'g',n:'farinha de trigo',eq:{q:2,u:'xic'}},
+     {q:1,u:'cs',n:'fermento químico'}]}],
+  avisos:['<b>Atenção:</b> as formas são rasas, então a massa não pode crescer muito. Unte bem e, se puder, forre o fundo com papel-manteiga, porque massa fina gruda fácil.'],
+  passos:[
+   {t:'Bater', d:'Bata tudo no liquidificador, deixando o fermento por último.'},
+   {t:'Enformar', d:'Despeje na forma untada (ou nas duas, dividindo como indicado acima).'},
+   {t:'Pré-assar', d:'Asse a 180 °C. A forma pequena tem a massa mais fina: comece a olhar pelo tempo menor.', min:15, max:20},
+   {t:'Rechear', d:'Tire do forno e coloque o recheio.'},
+   {t:'Terminar de assar', d:'Volte ao forno até o recheio ficar no ponto.', min:10, max:15}]},
+ {id:'pe-de-moleque', autor:'da Derci', nome:'Pé de moleque tradicional', desc:'Açúcar cristal e amendoim juntos na panela',
+  base:{nome:'Amendoim torrado e sem pele', u:'g', v:500, step:50, chips:[{v:250,l:'250 g de amendoim'},{v:500,l:'500 g de amendoim'},{v:1000,l:'1 kg de amendoim'}]},
+  rend:{q:30, q2:40, u:'pedaços', int:true},
+  baseNote:'Proporção da receita original: 200 g de açúcar para cada 150 g de amendoim. O rendimento depende da espessura.',
+  grupos:[
+   {t:'Ingredientes', itens:[
+     {q:500,u:'g',n:'amendoim torrado e sem pele'},
+     {q:667,u:'g',n:'açúcar cristal'},
+     {q:1,u:'pit',n:'sal <span class="note">(opcional)</span>'},
+     {u:'gosto',n:'manteiga para untar a forma'}]}],
+  avisos:['<b>Dicas importantes</b><ol><li><b>Não pare de mexer:</b> o açúcar vai direto com o amendoim e derrete de forma irregular. Mexer sem parar evita que queime num ponto e fique cru em outro.</li><li><b>Fogo médio para baixo:</b> com fogo alto o açúcar queima por fora e não envolve o amendoim por igual.</li><li><b>Açúcar cristal:</b> dá a cor mais dourada e a textura rústica do jeito que a Dona Derci fazia, diferente do refinado.</li></ol>'],
+  passos:[
+   {t:'Untar', d:'Unte uma assadeira ou uma superfície de mármore com manteiga e reserve.'},
+   {t:'Panela', d:'Coloque o açúcar cristal e o amendoim juntos numa panela de fundo grosso, em fogo médio.'},
+   {t:'Mexer até dourar', d:'Mexa sem parar com colher de pau. O açúcar derrete e envolve o amendoim. Continue até todo o açúcar derreter e o amendoim ficar dourado e brilhante.', min:8, max:12},
+   {t:'Despejar', d:'Desligue o fogo e despeje na hora na assadeira untada. Espalhe com uma espátula untada, numa camada de até 1 cm: mais grosso que isso, demora muito para secar.<span class="tip" style="display:block"><b>Do jeito da Dona Derci:</b> pegue a mistura quente com uma colher de sopa e, com outra, pingue montinhos na mesa untada. Fica verdadeiramente rústico.</span>'},
+   {t:'Cortar morno', d:'Espere firmar de leve, ainda morno, e corte com faca untada. Se esfriar demais, quebre com martelo de cozinha ou na mão: frio, fica duro demais para cortar.', min:1, max:2},
+   {t:'Esfriar', d:'Deixe esfriar completamente para ficar crocante.'}]},
+ {id:'cuca', autor:'do Guga', nome:'Cuca', desc:'Com óleo de soja, sem banha'},
+ {id:'chico', autor:'da Rosangela', nome:'Chico balançado sem banana', desc:'Creme + farofa crocante · travessa grande (35 × 23) ou pequena (24 × 12)',
+  base:{nome:'Leite condensado', u:'g', v:790, step:50, chips:[{v:790,l:'Travessa grande · 35 × 23 cm'},{v:283,l:'Travessa pequena · 24 × 12 cm'},{v:1073,l:'As duas travessas'}]},
+  rend:{q:805, u:'cm² de travessa', int:true},
+  baseNote:'Escolha a travessa acima; o app calcula pela área do fundo. Grande: 35 × 23 × 7 cm (805 cm²). Pequena: 24 × 12 × 6 cm (288 cm²). Nas duas ao mesmo tempo, coloque cerca de ¾ do creme e da farofa na grande (74%) e o resto na pequena. 1 lata de leite condensado = 395 g.',
+  grupos:[
+   {t:'Creme', itens:[
+     {q:790,u:'g',n:'leite condensado <b>de verdade</b> <span class="note">(mistura láctea ou "emulsão semelhante" não funciona)</span>',eq:{q:2,u:'lata'}},
+     {q:800,u:'ml',n:'leite integral',eq:{q:2,u:'lata',t:'— medida da lata'}},
+     {q:4,u:'un',n:'gemas peneiradas',s:'gema peneirada'},
+     {q:3,u:'cs',n:'amido de milho'},
+     {q:1,u:'cc',n:'essência de baunilha'},
+     {q:1,u:'pit',n:'sal'}]},
+   {t:'Farofa (crumble)', itens:[
+     {q:300,u:'g',n:'farinha de trigo',eq:{q:2.5,u:'xic'}},
+     {q:200,u:'g',n:'açúcar',eq:{q:1,u:'xic'}},
+     {q:200,u:'g',n:'manteiga ou margarina gelada em cubos',eq:{q:1,u:'xic'}},
+     {q:0.5,u:'xic',n:'coco ralado <span class="note">(opcional, dá textura)</span>'},
+     {q:1,u:'pit',n:'sal'},
+     {u:'gosto',n:'canela em pó'}]},
+   {t:'Opcional para dar corpo (escolha 1)', itens:[
+     {q:2,u:'un',n:'maçãs picadas, refogadas com açúcar e canela',s:'maçã picada, refogada com açúcar e canela'},
+     {q:1,u:'xic',n:'doce de leite espalhado no fundo'},
+     {q:200,u:'g',n:'chocolate picado <span class="note">(versão "chico de chocolate")</span>'}]}],
+  passos:[
+   {t:'Creme', d:'Misture o leite condensado, o leite, as gemas, o amido e o sal. Leve ao fogo médio mexendo sempre até engrossar. Desligue, junte a baunilha e reserve com filme plástico encostado no creme.'},
+   {t:'Base (se usar)', d:'Maçã: refogue com 2 colheres de açúcar e canela até amaciar e espalhe no fundo da travessa untada. Doce de leite: espalhe no fundo.'},
+   {t:'Montagem', d:'Cubra a base com o creme ainda morno, espalhando bem.'},
+   {t:'Farofa', d:'Misture a farinha, o açúcar, o sal, o coco (se usar) e a manteiga gelada com a ponta dos dedos até formar uma farofa grossa. Espalhe sobre o creme sem compactar e polvilhe canela.'},
+   {t:'Forno', d:'Asse a 180 °C até a farofa dourar e o creme borbulhar nas bordas. A travessa pequena pode ficar pronta antes: confira pelo tempo menor.', min:35, max:40},
+   {t:'Servir', d:'Deixe amornar antes de servir. Pode ser servido morno ou gelado.'}],
+  avisos:['<b>Atenção ao comprar:</b> use leite condensado de verdade. Produtos com nome parecido (mistura láctea condensada, "emulsão semelhante") não dão o ponto do creme. Confira o rótulo.'],
+  dicas:['<b>Creme mais firme:</b> sem banana o creme aparece mais; se quiser mais firme, use 4 colheres de amido (para a travessa grande).','<b>Duas camadas:</b> a travessa grande é funda (7 cm); dá para fazer creme → farofa → creme → farofa.','<b>Farofa crocante:</b> não compacte demais.']},
+ {id:'ryanne', autor:'da Ryanne', nome:'Receita da Ryanne', desc:'Ainda vamos escolher qual'},
+ {id:'yuri', autor:'do Yuri', nome:'Receita do Yuri', desc:'Ainda vamos escolher qual'},
+ {id:'pablo', autor:'do Pablo', nome:'Receita do Pablo', desc:'Ainda vamos escolher qual'}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const br = n => n.toLocaleString('pt-BR');
+const hoje = () => {const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm = m => {const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' min':''):r+' min'};
+const dataBR =s => {const p=String(s||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:esc(s)};
+
+/* ---------- quantidades ---------- */
+function frac(x){
+  const q=Math.round(x*4)/4, i=Math.floor(q), r=q-i;
+  const f={0:'',0.25:'¼',0.5:'½',0.75:'¾'}[r];
+  return q===0?'¼':(i?i+(f?' '+f:''):f);
+}
+function qtd(it,k){
+  const x=it.q*k;
+  if(it.u==='gosto')return 'a gosto';
+  if(it.u==='pit'){const r=Math.max(1,Math.round(x));return r+(r>1?' pitadas':' pitada')}
+  if(it.u==='lata'){const q=Math.round(x*4)/4||0.25;return frac(x)+(q>1?' latas':' lata')}
+  if(it.u==='un'&&it.r){const a=Math.max(1,Math.round(it.r[0]*k)),b=Math.max(1,Math.round(it.r[1]*k));return a===b?a+' '+(a>1?it.n:it.s):a+' a '+b+' '+it.n}
+  if(it.u==='xic'||it.u==='copo'){const q=Math.round(x*4)/4||0.25;return frac(x)+(it.u==='xic'?(q>1?' xícaras':' xícara')+' de chá':(q>1?' copos':' copo')+' americano'+(q>1?'s':''))}
+  if(it.u==='g'||it.u==='ml'){const st=x>=100?10:x>=30?5:1;return br(Math.max(st,Math.round(x/st)*st))+' '+it.u}
+  if(it.u==='cs'||it.u==='cc'){const q=Math.round(x*4)/4||0.25,nome=it.u==='cs'?'sopa':'chá';return frac(x)+(q>1?' colheres':' colher')+' de '+nome}
+  if(it.u==='un'){const r=Math.max(1,Math.round(x));return (Math.abs(x-r)>0.2?'≈ ':'')+r+' '+(r>1?it.n:it.s)}
+  return br(x);
+}
+function ingHtml(r,k){
+  return r.grupos.map(g=>'<h3 style="margin-top:14px">'+g.t+'</h3><ul class="ing">'+g.itens.map(it=>{
+    let nome=it.n,qq=qtd(it,k);
+    if(it.u==='un'){const m=qq.match(/^((?:≈ )?\d+(?: a \d+)?) (.*)$/);if(m){qq=m[1];nome=m[2]}}
+    if(it.eq)nome+=' <span class="note">(≈ '+qtd({q:it.eq.q,u:it.eq.u},k)+(it.eq.t?' '+it.eq.t:'')+')</span>';
+    if(it.alt)nome+=' <span class="note">(ou '+qtd({q:it.alt.q,u:it.u},k)+' '+it.alt.n+')</span>';
+    if(it.res)nome+=' <span class="note">— reserve '+qtd({q:it.res[0],u:'g'},k).replace(' g','')+'–'+qtd({q:it.res[1],u:'g'},k)+' para o ajuste</span>';
+    return '<li><span class="q">'+qq+'</span><span>'+nome+'</span></li>'}).join('')+'</ul>').join('');
+}
+
+/* ---------- navegação ---------- */
+let atual=null,logado=false;
+function lista(){
+  $('lista').innerHTML=R.map(r=>'<button type="button" class="rc" data-id="'+r.id+'"><b>'+r.nome+'</b>'+(r.autor&&!r.nome.startsWith('Receita')?'<span class="by">Receita '+r.autor+'</span>':'')+'<small>'+r.desc+'</small><span class="tag'+(r.grupos?'':' off')+'">'+(r.grupos?'Pronta para usar':'Aguardando a receita')+'</span></button>').join('');
+}
+function mostrar(){
+  $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
+  if(!logado){$('home').classList.add('hide');$('receita').classList.add('hide');$('voltar').classList.add('hide');
+    $('titulo').textContent='Receitas da Família';$('sub').textContent='O caderno de receitas da família.';return}
+  const id=location.hash.slice(1), r=R.find(x=>x.id===id);
+  atual=r&&r.grupos?r:null;
+  $('home').classList.toggle('hide',!!atual);$('receita').classList.toggle('hide',!atual);$('voltar').classList.toggle('hide',!atual);
+  if(!atual){$('titulo').textContent='Receitas da Família';$('sub').textContent='Escolha a receita, diga quanto vai fazer e siga as etapas com o relógio.';
+    if(r){$('sub').textContent=r.nome+': esta receita ainda não foi cadastrada.'}
+    document.title='Receitas da Família';renderHist();return}
+  $('titulo').textContent=atual.nome;$('sub').textContent=(atual.autor?'Receita '+atual.autor+' · ':'')+atual.desc;document.title=atual.nome;
+  $('baseLbl').textContent=atual.base.nome+' ('+atual.base.u+')';
+  $('base').step=atual.base.step;$('base').value=ls.get('base-'+atual.id,atual.base.v);
+  $('chips').innerHTML=atual.base.chips.map(c=>{const v=c.v||c;return '<button type="button" class="btn2" data-v="'+v+'">'+(c.l?c.l:br(v)+' '+atual.base.u+' · '+frac(atual.rend.q*v/atual.base.v)+' '+atual.rend.u.split(' ')[0])+'</button>'}).join('');
+  $('baseNote').textContent=atual.baseNote;
+  $('avisos').innerHTML=(atual.avisos||[]).map(a=>'<div class="warn">'+a+'</div>').join('');
+  $('dicas').innerHTML=(atual.dicas||[]).map(a=>'<div class="tip">'+a+'</div>').join('');
+  $('passos').innerHTML=atual.passos.map((p,i)=>{
+    const key=atual.id+'-'+i;let t='';
+    if(p.min){const m=Math.round((p.min+p.max)/2);if(!T[key])T[key]={dur:m*60,left:m*60,run:false};
+      t='<div class="time">'+(p.min===p.max?'Tempo: '+hm(p.min):'Tempo médio: '+p.min+'–'+p.max+' min')+(p.dica?' · veja a dica do dia frio':'')+'</div><div class="timer" id="tm-'+key+'"><span class="clock"></span><button type="button" class="btn2" data-a="menos" data-k="'+key+'" aria-label="Menos 5 minutos">−5</button><button type="button" class="btn2" data-a="mais" data-k="'+key+'" aria-label="Mais 5 minutos">+5</button><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>'}
+    else if(p.livre){if(!T[key])T[key]={up:true,el:0,run:false};
+      t='<div class="time">Sem tempo marcado na receita — use o cronômetro para medir quanto leva.</div><div class="timer" id="tm-'+key+'"><span class="clock"></span><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>'}
+    return '<div class="step"><div class="n">'+(i+1)+'</div><div><h3>'+p.t+'</h3><p>'+p.d+'</p>'+t+'</div></div>'}).join('');
+  atualizar();desenhaTimers();
+  $('fData').value=hoje();$('fQuem').value=ls.get('quem','');$('fQtdLbl').textContent=atual.base.nome.replace(' total','')+' ('+atual.base.u+')';
+  $('msg').textContent='';renderHist();window.scrollTo(0,0);
+}
+function atualizar(){
+  let v=parseFloat($('base').value);if(!(v>0))v=atual.base.v;
+  const k=v/atual.base.v;ls.set('base-'+atual.id,v);
+  $('ings').innerHTML=ingHtml(atual,k);
+  $('fQtd').value=Math.round(v);document.querySelector('.yield').classList.toggle('hide',!atual.rend);
+  if(atual.rend){const rq=atual.rend.q*k,f=x=>atual.rend.int?br(Math.round(x)):frac(x),rt=f(rq)+(atual.rend.q2?' a '+f(atual.rend.q2*k):'');$('rend').textContent=rt;$('rendU').textContent=atual.rend.u;$('fRend').value=rt+' '+atual.rend.u}
+  else $('fRend').value='';
+}
+$('lista').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)location.hash=b.dataset.id});
+$('voltar').addEventListener('click',()=>{location.hash='inicio'});
+$('base').addEventListener('input',()=>atual&&atualizar());
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('base').value=b.dataset.v;atualizar()}});
+window.addEventListener('hashchange',mostrar);
+
+/* ---------- temporizadores ---------- */
+const T={};let actx=null,lock=null,bip=null;
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function som(){if(!actx)return;try{const t0=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.0001,t0+i*0.35);g.gain.exponentialRampToValueAtTime(0.4,t0+i*0.35+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.35+0.3);o.start(t0+i*0.35);o.stop(t0+i*0.35+0.32)}}catch(e){}}
+function desenhaTimers(){
+  for(const k in T){const el=$('tm-'+k);if(!el)continue;const t=T[k];
+    el.querySelector('.clock').textContent=t.up?fmt(t.el):fmt(t.left);
+    const go=el.querySelector('[data-a=go]');
+    go.textContent=t.done?'Silenciar':t.run?'Pausar':(t.up?(t.el?'Continuar':'Iniciar cronômetro'):(t.left<t.dur?'Continuar':'Iniciar'));
+    el.classList.toggle('done',!!t.done);
+    el.querySelectorAll('[data-a=menos],[data-a=mais]').forEach(b=>b.disabled=t.run)}
+  const done=Object.values(T).some(t=>t.done);document.title=done?'⏰ Tempo esgotado!':(atual?atual.nome:'Receitas da Família');
+}
+let ult=Date.now();
+setInterval(()=>{const now=Date.now(),dt=(now-ult)/1000;ult=now;let novo=false;
+  for(const k in T){const t=T[k];if(!t.run)continue;
+    if(t.up)t.el+=dt;else{t.left-=dt;if(t.left<=0){t.left=0;t.run=false;t.done=true;novo=true}}}
+  if(novo){som();if(!bip)bip=setInterval(()=>Object.values(T).some(t=>t.done)?som():(clearInterval(bip),bip=null),4000);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
+  desenhaTimers()},500);
+$('passos').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const t=T[b.dataset.k];
+  try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')await actx.resume()}catch(er){}
+  const a=b.dataset.a;
+  if(a==='menos'&&!t.run){t.dur=Math.max(60,t.dur-300);t.left=Math.max(60,t.left-300)}
+  if(a==='mais'&&!t.run){t.dur+=300;t.left+=300}
+  if(a==='zera'){t.run=false;t.done=false;if(t.up)t.el=0;else t.left=t.dur}
+  if(a==='go'){if(t.done){t.done=false;t.left=t.dur}else t.run=!t.run;
+    if(t.run&&!lock){try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch(er){}}}
+  desenhaTimers()});
+
+/* ---------- histórico (Supabase) ---------- */
+let REG=[],F={f1:null,f2:null},modo='carregando';
+const URLS={}; // caminho da foto -> link temporário
+const nomeR=id=>(R.find(r=>r.id===id)||{}).nome||id;
+const deBanco=x=>({_id:x.id,receita:x.receita,quem:x.quem,data:x.data,qtd:x.qtd,rend:x.rend,obs:x.obs,fotoPreparo:x.foto_preparo,fotoPronto:x.foto_pronto});
+const COL={fotoPreparo:'foto_preparo',fotoPronto:'foto_pronto'};
+const msgErro=er=>(er&&(er.message||er.code))||'erro';
+
+function slot(x,kind,rot){
+  const p=x[kind];
+  if(p&&URLS[p])return '<button type="button" class="ph" data-big="'+esc(URLS[p])+'"><img loading="lazy" src="'+esc(URLS[p])+'" alt="'+rot+'"><span>'+rot+'</span></button>';
+  if(p)return '<div class="ph vazio">carregando<br>foto…</div>';
+  return '<label class="ph add">+ '+rot+'<input type="file" accept="image/*" hidden data-add="'+esc(x._id)+'" data-kind="'+kind+'"></label>';
+}
+function linha(x,comReceita){
+  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div><span class="who">'+esc(x.quem)+'</span>'+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'</div><button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button></li>';
+}
+function renderHist(){
+  const st=modo==='carregando'?'Carregando o histórico…':modo==='erro'?'Não foi possível abrir o histórico agora. Verifique a internet e recarregue a página.':'';
+  $('stHome').textContent=st;$('stR').textContent=st;
+  const nomes=[...new Set(REG.map(x=>x.quem).filter(Boolean))];
+  $('nomes').innerHTML=nomes.map(n=>'<option value="'+esc(n)+'">').join('');
+  if(atual){const h=REG.filter(x=>x.receita===atual.id);
+    $('histR').innerHTML=h.length?h.slice(0,30).map(x=>linha(x,false)).join(''):'<li class="meta">Ninguém registrou ainda. Que tal ser o primeiro?</li>';return}
+  const mes=hoje().slice(0,7),cont={};
+  REG.filter(x=>String(x.data).startsWith(mes)).forEach(x=>cont[x.quem]=(cont[x.quem]||0)+1);
+  const rank=Object.entries(cont).sort((a,b)=>b[1]-a[1]),max=rank.length?rank[0][1]:1;
+  $('placar').innerHTML=rank.length?rank.map(([n,c])=>'<div class="bar"><span>'+esc(n)+'</span><div class="track"><div class="fill" style="width:'+(c/max*100)+'%"></div></div><span class="c">'+c+'</span></div>').join(''):'<p class="note">Nenhuma receita feita este mês ainda.</p>';
+  $('ultimos').innerHTML=REG.length?REG.slice(0,30).map(x=>linha(x,true)).join(''):'<li class="meta">O histórico está vazio.</li>';
+}
+async function carregaFotos(){
+  const faltam=[...new Set(REG.flatMap(x=>[x.fotoPreparo,x.fotoPronto]).filter(p=>p&&!URLS[p]))];
+  if(!faltam.length)return;
+  const {data,error}=await sb.storage.from(BUCKET).createSignedUrls(faltam,60*60*6);
+  if(error||!data)return;
+  data.forEach(d=>{if(d.signedUrl)URLS[d.path]=d.signedUrl});
+  renderHist();
+}
+async function carregaHist(){
+  const {data,error}=await sb.from('registros').select('*').order('data',{ascending:false}).order('criado_em',{ascending:false}).limit(500);
+  if(error){modo='erro';renderHist();return}
+  modo='ok';REG=data.map(deBanco);renderHist();carregaFotos();
+}
+async function encolhe(file){
+  try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b||file}catch(e){return file}
+}
+async function sobe(file){
+  const b=await encolhe(file);
+  const nome=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.jpg';
+  const {error}=await sb.storage.from(BUCKET).upload(nome,b,{contentType:'image/jpeg',upsert:false});
+  if(error)throw error;
+  return nome;
+}
+function preview(inp,box,key){inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];F[key]=f||null;const sp=box.querySelector('span'),old=box.querySelector('img');if(old)old.remove();
+  if(f){const im=document.createElement('img');im.alt='';im.src=URL.createObjectURL(f);box.appendChild(im);sp.textContent=''}else sp.textContent='Tirar ou escolher foto'})}
+preview($('fFoto1'),$('pk1'),'f1');preview($('fFoto2'),$('pk2'),'f2');
+function limpaFotos(){for(const [i,k] of [['1','f1'],['2','f2']]){F[k]=null;$('fFoto'+i).value='';const bx=$('pk'+i),im=bx.querySelector('img');if(im)im.remove();bx.querySelector('span').textContent='Tirar ou escolher foto'}}
+
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!atual)return;
+  const reg={receita:atual.id,quem:$('fQuem').value.trim().slice(0,40),data:$('fData').value,qtd:Number($('fQtd').value)||0,rend:$('fRend').value.trim().slice(0,40),obs:$('fObs').value.trim().slice(0,200)};
+  if(!reg.quem)return;ls.set('quem',reg.quem);$('salvar').disabled=true;$('msg').textContent='Anotando…';
+  const {data,error}=await sb.from('registros').insert(reg).select().single();
+  if(error){$('msg').textContent='Não deu para anotar agora ('+msgErro(error)+'). Tente de novo.';$('salvar').disabled=false;return}
+  let aviso='';
+  for(const [k,campo,nome] of [['f1','fotoPreparo','do preparo'],['f2','fotoPronto','pronta']]){
+    if(!F[k])continue;$('msg').textContent='Anotado! Enviando a foto '+nome+'…';
+    try{const p=await sobe(F[k]);const {error:e2}=await sb.from('registros').update({[COL[campo]]:p}).eq('id',data.id);if(e2)throw e2}
+    catch(er){aviso+=' A foto '+nome+' não foi enviada ('+msgErro(er)+').'}}
+  $('msg').textContent='Anotado! Obrigado, '+reg.quem+'.'+(aviso?aviso+' Você pode tentar de novo pelo cartão nas memórias.':'');
+  $('fObs').value='';if(!aviso)limpaFotos();
+  $('salvar').disabled=false;carregaHist()});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar?';setTimeout(()=>{b.dataset.conf='';b.textContent='Apagar'},4000);return}
+  const id=b.dataset.del,x=REG.find(r=>r._id===id);b.disabled=true;b.textContent='Apagando…';
+  const {error}=await sb.from('registros').delete().eq('id',id);
+  if(error){b.disabled=false;b.textContent='Falhou';return}
+  const fotos=x?[x.fotoPreparo,x.fotoPronto].filter(Boolean):[];
+  if(fotos.length)sb.storage.from(BUCKET).remove(fotos).catch(()=>{});
+  carregaHist()});
+
+document.addEventListener('change',async e=>{const inp=e.target.closest('input[data-add]');if(!inp||!inp.files||!inp.files[0])return;
+  const lab=inp.closest('label');lab.firstChild.textContent='Enviando…';
+  try{const p=await sobe(inp.files[0]);const {error}=await sb.from('registros').update({[COL[inp.dataset.kind]]:p}).eq('id',inp.dataset.add);if(error)throw error;carregaHist()}
+  catch(er){lab.firstChild.textContent='Falhou ('+msgErro(er)+')'}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-big]');if(!b)return;const lb=$('lb');lb.querySelector('img').src=b.dataset.big;lb.classList.remove('hide')});
+$('lb').addEventListener('click',()=>$('lb').classList.add('hide'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.add('hide')});
+document.addEventListener('visibilitychange',()=>{if(logado&&document.visibilityState==='visible')carregaHist()});
+
+/* ---------- login da família ---------- */
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();
+  $('lBtn').disabled=true;$('lErr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:EMAIL_FAMILIA,password:$('lSenha').value});
+  $('lBtn').disabled=false;
+  if(error){$('lErr').textContent=/invalid/i.test(error.message)?'Senha incorreta. Tente de novo.':'Não deu para entrar ('+error.message+').';return}
+  $('lSenha').value='';
+});
+$('sair').addEventListener('click',async()=>{if(!confirm('Sair deste aparelho? Vai precisar digitar a senha da família de novo.'))return;await sb.auth.signOut()});
+sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
+  const antes=logado;logado=!!session;
+  if(logado&&!antes){modo='carregando';mostrar();carregaHist()}
+  else if(!logado){REG=[];mostrar()}
+},0)});
+
+lista();
+sb.auth.getSession().then(({data})=>{logado=!!(data&&data.session);mostrar();if(logado)carregaHist()});
+}
+</script>
+</body>
+</html>
