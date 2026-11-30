@@ -598,7 +598,60 @@ const R = [
    {t:'Servir', d:'Deixe amornar antes de servir. Pode ser servido morno ou gelado.'}],
   avisos:['<b>Atenção ao comprar:</b> use leite condensado de verdade. Produtos com nome parecido (mistura láctea condensada, "emulsão semelhante") não dão o ponto do creme. Confira o rótulo.'],
   dicas:['<b>Creme mais firme:</b> sem banana o creme aparece mais; se quiser mais firme, use 4 colheres de amido (para a travessa grande).','<b>Duas camadas:</b> a travessa grande é funda (7 cm); dá para fazer creme → farofa → creme → farofa.','<b>Farofa crocante:</b> não compacte demais.']},
- {id:'ryanne', autor:'da Ryanne', nome:'Receita da Ryanne', desc:'Ainda vamos escolher qual'},
+ {id:'mochi-creme', autor:'da Ryanne', nome:'Mochi recheado com creme', desc:'Massa de arroz glutinoso com chantilly, morango ou Oreo · em forminhas de papel',
+  base:{nome:'Farinha de arroz glutinoso', u:'g', v:100, step:50, chips:[100,200,300]},
+  rend:{q:8, u:'mochis', int:true},
+  baseNote:'100 g de farinha de arroz glutinoso rendem 8 mochis.',
+  grupos:[
+   {t:'Massa', itens:[
+     {q:100,u:'g',n:'farinha de arroz glutinoso <span class="note">(mochiko ou farinha de arroz doce)</span>'},
+     {q:30,u:'g',n:'amido de milho'},
+     {q:20,u:'g',n:'açúcar'},
+     {q:160,u:'ml',n:'leite'},
+     {q:30,u:'g',n:'manteiga sem sal'},
+     {u:'gosto',n:'amido de milho para polvilhar'}]},
+   {t:'Recheio', itens:[
+     {q:250,u:'g',n:'creme de leite fresco bem gelado'},
+     {q:15,u:'g',n:'açúcar'},
+     {u:'gosto',n:'morangos picados em cubinhos'},
+     {u:'gosto',n:'biscoitos Oreo triturados'}]}],
+  avisos:['<b>Atenção:</b> sem a farinha de arroz glutinoso não dá certo. A farinha de arroz comum não fica elástica.'],
+  passos:[
+   {t:'Misturar a massa', d:'Misture a farinha de arroz, o amido, o açúcar e o leite até ficar liso. Passe uma vez pela peneira.'},
+   {t:'Cozinhar a massa', d:'Cubra a tigela com filme furadinho e cozinhe no vapor até a massa ficar translúcida. <b>No micro-ondas:</b> cerca de 4 minutos, de 1 em 1 minuto, mexendo entre uma vez e outra.', min:20, max:30},
+   {t:'Sovar com a manteiga', d:'Com a massa ainda quente, junte a manteiga e sove (na batedeira ou com espátula) até formar uma bola lisa.'},
+   {t:'Gelar a massa', d:'Embale em plástico e leve à geladeira.', min:60, max:60},
+   {t:'Recheio', d:'Bata o creme de leite fresco gelado com o açúcar até o ponto de chantilly firme. Pique os morangos em cubinhos e triture os Oreos.'},
+   {t:'Montar', d:'Polvilhe as mãos e a bancada com amido. Divida a massa em 8 partes iguais e abra cada uma num disco. Coloque o chantilly no centro e, por cima, morango ou Oreo. Feche puxando as bordas e deixe o fechamento para baixo.'},
+   {t:'Servir', d:'Coloque cada mochi numa forminha de papel. Na geladeira eles ficam mais firmes.'}],
+  dicas:['<b>Massa grudando:</b> use as mãos levemente untadas ou polvilhadas com amido.','<b>Conservação:</b> melhor no mesmo dia. Na geladeira, até 2 dias bem fechado; a massa vai endurecendo.','<b>Fonte:</b> Jessica — soft cake &amp; u-taste (TikTok @jessicaofutaste · u-taste.com).']},
+ {id:'mochi-morango', autor:'da Ryanne', nome:'Mochi de morango com creme', desc:'Massa rosa recheada com creme de cream cheese e geleia de morango',
+  base:{nome:'Farinha de arroz glutinoso', u:'g', v:110, step:55, chips:[110,220,330]},
+  rend:{q:8, u:'mochis', int:true},
+  baseNote:'110 g de farinha de arroz glutinoso rendem cerca de 8 mochis.',
+  grupos:[
+   {t:'Massa', itens:[
+     {q:110,u:'g',n:'farinha de arroz glutinoso <span class="note">(mochiko ou farinha de arroz doce)</span>'},
+     {q:30,u:'g',n:'amido de milho'},
+     {q:40,u:'g',n:'açúcar'},
+     {q:170,u:'ml',n:'leite'},
+     {u:'gosto',n:'corante rosa'},
+     {q:20,u:'g',n:'manteiga sem sal'},
+     {u:'gosto',n:'amido de milho para polvilhar <span class="note">(de preferência tostado na frigideira)</span>'}]},
+   {t:'Recheio', itens:[
+     {q:260,u:'g',n:'chantilly bem gelado'},
+     {q:50,u:'g',n:'cream cheese em temperatura ambiente'},
+     {u:'gosto',n:'geleia ou calda (coulis) de morango'}]}],
+  avisos:['<b>Atenção:</b> sem a farinha de arroz glutinoso não dá certo. A farinha de arroz comum não fica elástica.'],
+  passos:[
+   {t:'Misturar a massa', d:'Numa tigela que possa ir ao micro-ondas ou ao vapor, misture a farinha de arroz, o amido e o açúcar. Junte o leite e o corante e mexa até ficar sem grumos. Se quiser, passe por uma peneira.'},
+   {t:'Cozinhar a massa', d:'<b>No vapor:</b> cubra com filme e deixe até a massa ficar translúcida. <b>No micro-ondas:</b> cubra com filme furadinho e aqueça de 1 em 1 minuto, mexendo entre uma vez e outra, por 3 a 4 minutos no total.', min:15, max:20},
+   {t:'Sovar com a manteiga', d:'Com a massa ainda quente, junte a manteiga e sove com uma espátula ou com luvas até ficar lisa e elástica. Cubra e deixe esfriar.'},
+   {t:'Recheio', d:'Bata o cream cheese sozinho até ficar liso. Junte o chantilly gelado e bata até formar picos firmes. Leve à geladeira.'},
+   {t:'Abrir a massa', d:'Polvilhe a bancada e as mãos com amido. Divida a massa em 8 partes iguais e abra cada uma num disco fino de uns 10 cm.'},
+   {t:'Rechear e fechar', d:'No centro de cada disco, coloque cerca de 2 colheres de sopa de creme e 1 colher de chá de geleia. Feche puxando as bordas e deixe o fechamento virado para baixo.'},
+   {t:'Gelar', d:'Leve à geladeira antes de servir (ou 20 minutos no freezer).', min:60, max:60}],
+  dicas:['<b>Amido tostado:</b> tostar o amido na frigideira tira o gosto de cru do polvilhado.','<b>Conservação:</b> melhor no mesmo dia. Na geladeira, até 2 dias bem fechado; a massa vai endurecendo.','<b>Fonte:</b> @murifernan (TikTok).']},
  {id:'yuri', autor:'do Yuri', nome:'Receita do Yuri', desc:'Ainda vamos escolher qual'},
  {id:'pablo', autor:'do Pablo', nome:'Receita do Pablo', desc:'Ainda vamos escolher qual'}
 ];
@@ -650,7 +703,7 @@ function capa(r){
   return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
 }
 /* categorias para os filtros */
-const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces'};
+const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces'};
 const CATS=[['','Todas'],['paes','Pães e massas'],['doces','Bolos e doces']];
 let filtro='',termo='';
 const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
