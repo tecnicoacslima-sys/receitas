@@ -398,7 +398,7 @@ const SB_KEY='sb_publishable_5vtI_O4b_KtK2dPfvIdhNQ_RGhUYK1F';
 const EMAIL_FAMILIA='tantofazpasseidireto@gmail.com';
 const BUCKET='fotos';
 /* Pessoas da família que aparecem na lista "Quem fez" */
-const FAMILIA=['Antônio','Rosangela','Guga','Rayssa','Ryanne','Yuri','Pablo'];
+const FAMILIA=['Antônio','Rosangela','Guga','Rayssa','Rayanne','Yuri','Pablo'];
 const CONVIDADO='__convidado__';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 
@@ -598,7 +598,7 @@ const R = [
    {t:'Servir', d:'Deixe amornar antes de servir. Pode ser servido morno ou gelado.'}],
   avisos:['<b>Atenção ao comprar:</b> use leite condensado de verdade. Produtos com nome parecido (mistura láctea condensada, "emulsão semelhante") não dão o ponto do creme. Confira o rótulo.'],
   dicas:['<b>Creme mais firme:</b> sem banana o creme aparece mais; se quiser mais firme, use 4 colheres de amido (para a travessa grande).','<b>Duas camadas:</b> a travessa grande é funda (7 cm); dá para fazer creme → farofa → creme → farofa.','<b>Farofa crocante:</b> não compacte demais.']},
- {id:'mochi-creme', autor:'da Ryanne', nome:'Mochi recheado com creme', desc:'Massa de arroz glutinoso com chantilly, morango ou Oreo · em forminhas de papel',
+ {id:'mochi-creme', autor:'da Rayanne', nome:'Mochi recheado com creme', desc:'Massa de arroz glutinoso com chantilly, morango ou Oreo · em forminhas de papel',
   base:{nome:'Farinha de arroz glutinoso', u:'g', v:100, step:50, chips:[100,200,300]},
   rend:{q:8, u:'mochis', int:true},
   baseNote:'100 g de farinha de arroz glutinoso rendem 8 mochis.',
@@ -625,7 +625,7 @@ const R = [
    {t:'Montar', d:'Polvilhe as mãos e a bancada com amido. Divida a massa em 8 partes iguais e abra cada uma num disco. Coloque o chantilly no centro e, por cima, morango ou Oreo. Feche puxando as bordas e deixe o fechamento para baixo.'},
    {t:'Servir', d:'Coloque cada mochi numa forminha de papel. Na geladeira eles ficam mais firmes.'}],
   dicas:['<b>Massa grudando:</b> use as mãos levemente untadas ou polvilhadas com amido.','<b>Conservação:</b> melhor no mesmo dia. Na geladeira, até 2 dias bem fechado; a massa vai endurecendo.','<b>Fonte:</b> Jessica — soft cake &amp; u-taste (TikTok @jessicaofutaste · u-taste.com).']},
- {id:'mochi-morango', autor:'da Ryanne', nome:'Mochi de morango com creme', desc:'Massa rosa recheada com creme de cream cheese e geleia de morango',
+ {id:'mochi-morango', autor:'da Rayanne', nome:'Mochi de morango com creme', desc:'Massa rosa recheada com creme de cream cheese e geleia de morango',
   base:{nome:'Farinha de arroz glutinoso', u:'g', v:110, step:55, chips:[110,220,330]},
   rend:{q:8, u:'mochis', int:true},
   baseNote:'110 g de farinha de arroz glutinoso rendem cerca de 8 mochis.',
@@ -941,7 +941,7 @@ const URLS={}; // caminho da foto -> link temporário
 const nomeR=id=>(R.find(r=>r.id===id)||{}).nome||id;
 const deBanco=x=>({_id:x.id,receita:x.receita,quem:x.quem,data:x.data,qtd:x.qtd,rend:x.rend,obs:x.obs,fotoPreparo:x.foto_preparo,fotoPronto:x.foto_pronto,ajudantes:Array.isArray(x.ajudantes)?x.ajudantes:[]});
 const ajudou=(x,n)=>x.ajudantes.some(a=>norm(a)===norm(n));
-const FEM=['Rosangela','Rayssa','Ryanne'];
+const FEM=['Rosangela','Rayssa','Rayanne'];
 const parceiroDe=n=>FEM.includes(nomeCerto(n))?'Parceira de Fogão':'Parceiro de Fogão';
 const comAjuda=x=>x.ajudantes.length?' <span class="meta" style="display:inline">com a ajuda de '+x.ajudantes.map(a=>linkPessoa(a)).join(' e ')+'</span>':'';
 const COL={fotoPreparo:'foto_preparo',fotoPronto:'foto_pronto'};
