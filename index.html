@@ -652,6 +652,43 @@ const R = [
    {t:'Rechear e fechar', d:'No centro de cada disco, coloque cerca de 2 colheres de sopa de creme e 1 colher de chá de geleia. Feche puxando as bordas e deixe o fechamento virado para baixo.'},
    {t:'Gelar', d:'Leve à geladeira antes de servir (ou 20 minutos no freezer).', min:60, max:60}],
   dicas:['<b>Amido tostado:</b> tostar o amido na frigideira tira o gosto de cru do polvilhado.','<b>Conservação:</b> melhor no mesmo dia. Na geladeira, até 2 dias bem fechado; a massa vai endurecendo.','<b>Fonte:</b> @murifernan (TikTok).']},
+ {id:'charuto-repolho', autor:'da Rayanne', nome:'Charuto de repolho', desc:'Folhas de repolho recheadas com carne moída e arroz, cozidas no molho de tomate',
+  base:{nome:'Carne moída', u:'g', v:500, step:250, chips:[500,750,1000]},
+  rend:{q:12, u:'charutos', int:true},
+  baseNote:'500 g de carne moída com 1 xícara de arroz cru rendem cerca de 12 charutos (1 repolho médio). O vídeo só diz a medida do arroz; as outras quantidades são sugestão.',
+  grupos:[
+   {t:'Repolho', itens:[
+     {q:1,u:'un',n:'repolhos médios',s:'repolho médio'}]},
+   {t:'Recheio', itens:[
+     {q:500,u:'g',n:'carne moída'},
+     {q:1,u:'xic',n:'arroz cru'},
+     {q:1,u:'un',n:'cebolas picadas',s:'cebola picada'},
+     {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
+     {q:1,u:'un',n:'tomates picados',s:'tomate picado'},
+     {q:1,u:'un',n:'limões (só as raspas)',s:'limão (só as raspas)'},
+     {u:'gosto',n:'cheiro-verde picado'},
+     {u:'gosto',n:'sal, pimenta-do-reino e páprica'},
+     {q:1,u:'cs',n:'azeite'}]},
+   {t:'Molho', itens:[
+     {q:1,u:'cs',n:'azeite'},
+     {q:1,u:'cs',n:'manteiga'},
+     {q:1,u:'un',n:'cebolas picadas',s:'cebola picada'},
+     {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
+     {q:340,u:'g',n:'molho de tomate'},
+     {q:1,u:'copo',n:'água'},
+     {u:'gosto',n:'sal, pimenta-do-reino e pimenta calabresa'},
+     {u:'gosto',n:'orégano, alecrim e louro'}]}],
+  passos:[
+   {t:'Tirar o talo', d:'Com uma faca, corte o talo do repolho em volta, fazendo um buraco no meio.'},
+   {t:'Aferventar o repolho', d:'Coloque o repolho inteiro numa panela com água fervente e deixe cozinhar.', min:5, max:5},
+   {t:'Soltar as folhas', d:'Passado esse tempo, tire as folhas uma de cada vez. Depois, corte a nervura central (a parte grossa do meio) de cada folha, para enrolar fácil.'},
+   {t:'Temperar a carne', d:'Numa tigela, coloque a carne moída e junte a cebola, o alho, o tomate, as raspas de limão e o cheiro-verde. Tempere com sal, pimenta-do-reino, páprica e um fio de azeite.'},
+   {t:'Juntar o arroz', d:'Por último, acrescente o arroz cru e misture tudo muito bem.'},
+   {t:'Enrolar os charutos', d:'Modele pequenas porções da carne e enrole nas folhas de repolho, dobrando as laterais para dentro, como um charuto.'},
+   {t:'Fazer o molho', d:'Numa panela, refogue o alho e a cebola com azeite e manteiga. Em seguida, junte o molho de tomate e a água. Tempere com sal, pimenta-do-reino, pimenta calabresa, orégano, alecrim e louro (ou os temperos da sua preferência).'},
+   {t:'Cozinhar os charutos', d:'Acomode os charutos na panela, dentro do molho, e deixe cozinhar com a tampa entreaberta. O arroz cru cozinha dentro do recheio.', min:20, max:20},
+   {t:'Servir', d:'Estão prontos! Sirva os charutos com bastante molho por cima.'}],
+  dicas:['<b>Charutos bem fechados:</b> coloque na panela com a emenda virada para baixo, assim eles não abrem no cozimento.','<b>Arroz no ponto:</b> se o molho secar antes do arroz cozinhar, junte mais um pouco de água.','<b>Fonte:</b> @receitatodahora_ofc (vídeo).']},
  {id:'yuri', autor:'do Yuri', nome:'Receita do Yuri', desc:'Ainda vamos escolher qual'},
  {id:'pablo', autor:'do Pablo', nome:'Receita do Pablo', desc:'Ainda vamos escolher qual'}
 ];
@@ -703,8 +740,8 @@ function capa(r){
   return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
 }
 /* categorias para os filtros */
-const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces'};
-const CATS=[['','Todas'],['paes','Pães e massas'],['doces','Bolos e doces']];
+const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces','charuto-repolho':'salgados'};
+const CATS=[['','Todas'],['paes','Pães e massas'],['doces','Bolos e doces'],['salgados','Pratos salgados']];
 let filtro='',termo='';
 const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
 function tempoTotal(r){const m=(r.passos||[]).reduce((s,p)=>s+(p.min?(p.min+p.max)/2:0),0);return m?hm(Math.round(m/5)*5||Math.round(m)):''}
