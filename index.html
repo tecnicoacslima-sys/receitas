@@ -161,6 +161,7 @@ header.compacto #sub,header.compacto svg{display:none}
 .busca input::placeholder{color:#8a6a52}
 .fils{display:flex;flex-wrap:wrap;gap:8px}
 .fils button{min-height:46px;background:#ffffff1f;color:var(--crustInk);border:2px solid #f3d9bd66}
+#vars button[aria-pressed=true]{background:var(--wheat);color:#2b1a10;border-color:var(--wheat);font-weight:800}
 .fils button[aria-pressed=true]{background:var(--wheat);color:#2b1a10;border-color:var(--wheat)}
 /* mestre cuca do mês */
 .mestre{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center;background:linear-gradient(135deg,var(--wheatSoft),var(--card));border:2px solid var(--wheat);border-radius:20px;padding:14px}
@@ -322,6 +323,7 @@ ul.compra input:not(:checked)+span{text-decoration:line-through;color:var(--soft
 
     <section id="receita" class="hide">
       <div class="panel">
+        <div id="varBox" class="hide" style="margin-bottom:14px"><span class="lbl">Escolha a versão</span><div class="chips" id="vars" style="margin-top:6px"></div></div>
         <div class="scale">
           <div>
             <label for="base" id="baseLbl">Farinha de trigo (g)</label>
@@ -402,6 +404,22 @@ const FAMILIA=['Antônio','Rosangela','Guga','Rayssa','Rayanne','Yuri','Pablo'];
 const CONVIDADO='__convidado__';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 
+/* partes que se repetem nas variações do charuto de repolho */
+const CH_REPOLHO={t:'Repolho', itens:[{q:1,u:'un',n:'repolhos médios',s:'repolho médio'}]};
+const CH_MOLHO=agua=>({t:'Molho', itens:[
+     {q:1,u:'cs',n:'azeite'},
+     {q:1,u:'cs',n:'manteiga'},
+     {q:1,u:'un',n:'cebolas picadas',s:'cebola picada'},
+     {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
+     {q:340,u:'g',n:'molho de tomate'},
+     {q:agua,u:'copo',n:'água'},
+     {u:'gosto',n:'sal, pimenta-do-reino e pimenta calabresa'},
+     {u:'gosto',n:'orégano, alecrim e louro'}]});
+const CH_PASSOS_REPOLHO=[
+   {t:'Tirar o talo', d:'Com uma faca, corte o talo do repolho em volta, fazendo um buraco no meio.'},
+   {t:'Aferventar o repolho', d:'Coloque o repolho inteiro numa panela com água fervente e deixe cozinhar.', min:5, max:5},
+   {t:'Soltar as folhas', d:'Passado esse tempo, tire as folhas uma de cada vez. Depois, corte a nervura central (a parte grossa do meio) de cada folha, para enrolar fácil.'}];
+const CH_PASSO_MOLHO={t:'Fazer o molho', d:'Numa panela, refogue o alho e a cebola com azeite e manteiga. Em seguida, junte o molho de tomate e a água. Tempere com sal, pimenta-do-reino, pimenta calabresa, orégano, alecrim e louro (ou os temperos da sua preferência).'};
 const R = [
  {id:'pao', autor:'do Antônio', nome:'Pão caseiro', desc:'Com fermento esponja e margarina',
   base:{nome:'Farinha de trigo total', u:'g', v:1300, step:100, chips:[650,1300,1950,2600]},
@@ -652,13 +670,67 @@ const R = [
    {t:'Rechear e fechar', d:'No centro de cada disco, coloque cerca de 2 colheres de sopa de creme e 1 colher de chá de geleia. Feche puxando as bordas e deixe o fechamento virado para baixo.'},
    {t:'Gelar', d:'Leve à geladeira antes de servir (ou 20 minutos no freezer).', min:60, max:60}],
   dicas:['<b>Amido tostado:</b> tostar o amido na frigideira tira o gosto de cru do polvilhado.','<b>Conservação:</b> melhor no mesmo dia. Na geladeira, até 2 dias bem fechado; a massa vai endurecendo.','<b>Fonte:</b> @murifernan (TikTok).']},
- {id:'charuto-repolho', autor:'da Rayanne', nome:'Charuto de repolho', desc:'Folhas de repolho recheadas com carne moída e arroz, cozidas no molho de tomate',
+ {id:'charuto-repolho', autor:'da Rayanne', nome:'Charuto de repolho', desc:'Folhas de repolho recheadas e cozidas no molho de tomate · com carne ou em 2 versões vegetarianas',
+  vars:[
+   {id:'carne', l:'Carne moída'},
+   {id:'ovos', l:'Vegetariano · ovos, tomate e queijo', o:{
+    base:{nome:'Ovos', u:'un', v:6, step:1, chips:[6,9,12]},
+    rend:{q:12, u:'charutos', int:true},
+    baseNote:'Versão vegetariana: 6 ovos rendem cerca de 12 charutos (1 repolho médio). Aqui o arroz vai já cozido, porque o recheio de ovo não solta caldo para cozinhar arroz cru.',
+    grupos:[CH_REPOLHO,
+     {t:'Recheio', itens:[
+       {q:6,u:'un',n:'ovos',s:'ovo'},
+       {q:1,u:'cs',n:'manteiga'},
+       {q:1,u:'un',n:'cebolas picadas',s:'cebola picada'},
+       {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
+       {q:2,u:'un',n:'tomates sem sementes, em cubinhos',s:'tomate sem sementes, em cubinhos'},
+       {q:150,u:'g',n:'queijo muçarela ou meia cura em cubinhos'},
+       {q:1.5,u:'xic',n:'arroz <b>já cozido</b>'},
+       {q:1,u:'un',n:'limões (só as raspas)',s:'limão (só as raspas)'},
+       {u:'gosto',n:'cheiro-verde picado'},
+       {u:'gosto',n:'sal, pimenta-do-reino e páprica'}]},
+     CH_MOLHO(1)],
+    passos:[...CH_PASSOS_REPOLHO,
+     {t:'Ovos mexidos', d:'Numa frigideira, derreta a manteiga e doure a cebola e o alho. Junte os ovos batidos com uma pitada de sal e mexa em fogo baixo. Desligue quando ainda estiverem <b>molhadinhos</b>: eles terminam de cozinhar dentro do charuto. Deixe amornar.', min:4, max:6},
+     {t:'Montar o recheio', d:'Numa tigela, misture os ovos mexidos, o arroz cozido, o tomate, as raspas de limão e o cheiro-verde. Tempere com pimenta-do-reino e páprica e acerte o sal. Junte o queijo por último, com o recheio já morno, para ele não derreter antes da hora.'},
+     {t:'Enrolar os charutos', d:'Coloque uma colherada de recheio em cada folha e enrole, dobrando as laterais para dentro, como um charuto. Aperte bem para o queijo não escapar.'},
+     CH_PASSO_MOLHO,
+     {t:'Cozinhar os charutos', d:'Acomode os charutos na panela, dentro do molho, com a emenda para baixo. Deixe cozinhar com a tampa entreaberta até o repolho ficar macio. Como o recheio já está cozido, leva menos tempo.', min:15, max:15},
+     {t:'Servir', d:'Sirva com bastante molho por cima. Se quiser, rale um pouco de parmesão na hora.'}],
+    dicas:['<b>Ovo cremoso:</b> não deixe os ovos secarem na frigideira; se passar do ponto, o recheio fica esfarelado.','<b>Queijo que não escorre:</b> muçarela em cubinhos (não ralada) derrete por dentro sem vazar pelo repolho.','<b>Fonte:</b> adaptação vegetariana da receita de @receitatodahora_ofc.']}},
+   {id:'soja', l:'Vegetariano · proteína de soja', o:{
+    base:{nome:'Proteína de soja (seca)', u:'g', v:150, step:50, chips:[150,225,300]},
+    rend:{q:12, u:'charutos', int:true},
+    baseNote:'Versão vegetariana: 150 g de proteína de soja texturizada (PTS) seca, miúda, fazem o mesmo papel de 500 g de carne moída e rendem cerca de 12 charutos. 150 g ≈ 2 xícaras de PTS seca.',
+    grupos:[CH_REPOLHO,
+     {t:'Recheio', itens:[
+       {q:150,u:'g',n:'proteína de soja texturizada miúda (PTS)'},
+       {q:500,u:'ml',n:'água quente com 1 cubo ou 1 colher de caldo de legumes <span class="note">(para hidratar)</span>'},
+       {q:2,u:'cs',n:'azeite'},
+       {q:1,u:'un',n:'cebolas picadas',s:'cebola picada'},
+       {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
+       {q:2,u:'cs',n:'shoyu'},
+       {q:1,u:'un',n:'tomates picados',s:'tomate picado'},
+       {q:1,u:'un',n:'cenouras raladas <span class="note">(dá umidade e um docinho)</span>',s:'cenoura ralada <span class="note">(dá umidade e um docinho)</span>'},
+       {q:1,u:'xic',n:'arroz cru'},
+       {q:1,u:'un',n:'limões (só as raspas)',s:'limão (só as raspas)'},
+       {u:'gosto',n:'cheiro-verde picado'},
+       {u:'gosto',n:'sal, pimenta-do-reino e páprica defumada'}]},
+     CH_MOLHO(1.5)],
+    passos:[
+     {t:'Hidratar a soja', d:'Coloque a proteína de soja numa tigela e cubra com a água quente com caldo de legumes. Deixe descansar até ficar macia.', min:15, max:15},
+     ...CH_PASSOS_REPOLHO,
+     {t:'Espremer e refogar', d:'Escorra a soja e <b>esprema bem</b> com as mãos ou numa peneira, até sair quase toda a água. Numa frigideira, doure a cebola e o alho no azeite, junte a soja e o shoyu e refogue mexendo, para pegar gosto.', min:5, max:5},
+     {t:'Montar o recheio', d:'Numa tigela, misture a soja refogada, o tomate, a cenoura ralada, as raspas de limão e o cheiro-verde. Tempere com pimenta-do-reino e páprica defumada e acerte o sal (o shoyu já é salgado). Por último, junte o arroz cru e misture muito bem.'},
+     {t:'Enrolar os charutos', d:'Modele pequenas porções do recheio e enrole nas folhas de repolho, dobrando as laterais para dentro, como um charuto.'},
+     CH_PASSO_MOLHO,
+     {t:'Cozinhar os charutos', d:'Acomode os charutos na panela, dentro do molho, com a emenda para baixo, e deixe cozinhar com a tampa entreaberta até o arroz do recheio ficar macio. A soja puxa caldo: se o molho secar, junte mais um pouco de água.', min:25, max:25},
+     {t:'Servir', d:'Sirva com bastante molho por cima.'}],
+    dicas:['<b>O segredo é espremer:</b> soja mal espremida deixa o recheio aguado e sem gosto.','<b>Mais sabor:</b> uma colher de extrato de tomate refogada junto com a soja deixa o recheio com cor e gosto de carne moída.','<b>Fonte:</b> adaptação vegetariana da receita de @receitatodahora_ofc.']}}],
   base:{nome:'Carne moída', u:'g', v:500, step:250, chips:[500,750,1000]},
   rend:{q:12, u:'charutos', int:true},
   baseNote:'500 g de carne moída com 1 xícara de arroz cru rendem cerca de 12 charutos (1 repolho médio). O vídeo só diz a medida do arroz; as outras quantidades são sugestão.',
-  grupos:[
-   {t:'Repolho', itens:[
-     {q:1,u:'un',n:'repolhos médios',s:'repolho médio'}]},
+  grupos:[CH_REPOLHO,
    {t:'Recheio', itens:[
      {q:500,u:'g',n:'carne moída'},
      {q:1,u:'xic',n:'arroz cru'},
@@ -669,23 +741,12 @@ const R = [
      {u:'gosto',n:'cheiro-verde picado'},
      {u:'gosto',n:'sal, pimenta-do-reino e páprica'},
      {q:1,u:'cs',n:'azeite'}]},
-   {t:'Molho', itens:[
-     {q:1,u:'cs',n:'azeite'},
-     {q:1,u:'cs',n:'manteiga'},
-     {q:1,u:'un',n:'cebolas picadas',s:'cebola picada'},
-     {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
-     {q:340,u:'g',n:'molho de tomate'},
-     {q:1,u:'copo',n:'água'},
-     {u:'gosto',n:'sal, pimenta-do-reino e pimenta calabresa'},
-     {u:'gosto',n:'orégano, alecrim e louro'}]}],
-  passos:[
-   {t:'Tirar o talo', d:'Com uma faca, corte o talo do repolho em volta, fazendo um buraco no meio.'},
-   {t:'Aferventar o repolho', d:'Coloque o repolho inteiro numa panela com água fervente e deixe cozinhar.', min:5, max:5},
-   {t:'Soltar as folhas', d:'Passado esse tempo, tire as folhas uma de cada vez. Depois, corte a nervura central (a parte grossa do meio) de cada folha, para enrolar fácil.'},
+   CH_MOLHO(1)],
+  passos:[...CH_PASSOS_REPOLHO,
    {t:'Temperar a carne', d:'Numa tigela, coloque a carne moída e junte a cebola, o alho, o tomate, as raspas de limão e o cheiro-verde. Tempere com sal, pimenta-do-reino, páprica e um fio de azeite.'},
    {t:'Juntar o arroz', d:'Por último, acrescente o arroz cru e misture tudo muito bem.'},
    {t:'Enrolar os charutos', d:'Modele pequenas porções da carne e enrole nas folhas de repolho, dobrando as laterais para dentro, como um charuto.'},
-   {t:'Fazer o molho', d:'Numa panela, refogue o alho e a cebola com azeite e manteiga. Em seguida, junte o molho de tomate e a água. Tempere com sal, pimenta-do-reino, pimenta calabresa, orégano, alecrim e louro (ou os temperos da sua preferência).'},
+   CH_PASSO_MOLHO,
    {t:'Cozinhar os charutos', d:'Acomode os charutos na panela, dentro do molho, e deixe cozinhar com a tampa entreaberta. O arroz cru cozinha dentro do recheio.', min:20, max:20},
    {t:'Servir', d:'Estão prontos! Sirva os charutos com bastante molho por cima.'}],
   dicas:['<b>Charutos bem fechados:</b> coloque na panela com a emenda virada para baixo, assim eles não abrem no cozimento.','<b>Arroz no ponto:</b> se o molho secar antes do arroz cozinhar, junte mais um pouco de água.','<b>Fonte:</b> @receitatodahora_ofc (vídeo).']},
@@ -807,6 +868,13 @@ let toqueX=null;
 $('heroBox').addEventListener('touchstart',e=>{toqueX=e.touches[0].clientX;heroPausa=true},{passive:true});
 $('heroBox').addEventListener('touchend',e=>{if(toqueX!=null){const dx=e.changedTouches[0].clientX-toqueX;if(Math.abs(dx)>50)heroVai(heroIdx+(dx<0?1:-1))}toqueX=null;setTimeout(()=>heroPausa=false,4000)});
 function telaInicial(sim){$('heroBox').classList.toggle('hide',!sim);$('irInicio').classList.toggle('hide',sim);document.querySelector('header.top').classList.toggle('compacto',sim)}
+/* receitas com versões (ex.: charuto com carne ou vegetariano) */
+function comVar(r){
+  if(!r.vars)return r;
+  const v=ls.get('var-'+r.id,r.vars[0].id),x=r.vars.find(y=>y.id===v)||r.vars[0];
+  return Object.assign({},r,x.o||{},{vid:x.id,vnome:x.l,tid:x===r.vars[0]?r.id:r.id+'~'+x.id});
+}
+const TID=()=>atual.tid||atual.id;
 function mostrar(){
   $('login').classList.toggle('hide',logado);$('rodape').classList.toggle('hide',!logado);
   $('quemEntrou').textContent=admin?'Você entrou como administrador.':'Você entrou com a senha da família.';
@@ -820,20 +888,22 @@ function mostrar(){
     renderHist();window.scrollTo(0,0);return}
   pessoa=null;$('pessoa').classList.add('hide');
   const r=R.find(x=>x.id===id);
-  atual=r&&r.grupos?r:null;telaInicial(!atual);
+  atual=r&&r.grupos?comVar(r):null;telaInicial(!atual);
   $('home').classList.toggle('hide',!!atual);$('receita').classList.toggle('hide',!atual);$('voltar').classList.toggle('hide',!atual);
   if(!atual){$('titulo').textContent='Receitas da Família';$('sub').textContent='Escolha a receita, diga quanto vai fazer e siga as etapas com o relógio.';
     if(r){$('sub').textContent=r.nome+': esta receita ainda não foi cadastrada.'}
     document.title='Receitas da Família';renderHist();return}
   $('titulo').textContent=atual.nome;$('sub').textContent=(atual.autor?'Receita '+atual.autor+' · ':'')+atual.desc;document.title=atual.nome;
+  $('varBox').classList.toggle('hide',!atual.vars);
+  $('vars').innerHTML=atual.vars?atual.vars.map(v=>'<button type="button" class="btn2" data-var="'+v.id+'" aria-pressed="'+(v.id===atual.vid)+'">'+esc(v.l)+'</button>').join(''):'';
   $('baseLbl').textContent=atual.base.nome+' ('+atual.base.u+')';
-  $('base').step=atual.base.step;$('base').value=ls.get('base-'+atual.id,atual.base.v);
+  $('base').step=atual.base.step;$('base').value=ls.get('base-'+TID(),atual.base.v);
   $('chips').innerHTML=atual.base.chips.map(c=>{const v=c.v||c;return '<button type="button" class="btn2" data-v="'+v+'">'+(c.l?c.l:br(v)+' '+atual.base.u+' · '+frac(atual.rend.q*v/atual.base.v)+' '+atual.rend.u.split(' ')[0])+'</button>'}).join('');
   $('baseNote').textContent=atual.baseNote;
   $('avisos').innerHTML=(atual.avisos||[]).map(a=>'<div class="warn">'+a+'</div>').join('');
   $('dicas').innerHTML=(atual.dicas||[]).map(a=>'<div class="tip">'+a+'</div>').join('');
   $('passos').innerHTML=atual.passos.map((p,i)=>{
-    const key=atual.id+'-'+i;let t='';
+    const key=TID()+'-'+i;let t='';
     if(p.min){const m=Math.round((p.min+p.max)/2);if(!T[key])T[key]={dur:m*60,left:m*60,run:false};
       t='<div class="time">'+(p.min===p.max?'Tempo: '+hm(p.min):'Tempo médio: '+p.min+'–'+p.max+' min')+(p.dica?' · veja a dica do dia frio':'')+'</div><div class="timer" id="tm-'+key+'"><span class="clock"></span><button type="button" class="btn2" data-a="menos" data-k="'+key+'" aria-label="Menos 5 minutos">−5</button><button type="button" class="btn2" data-a="mais" data-k="'+key+'" aria-label="Mais 5 minutos">+5</button><button type="button" class="btn" data-a="go" data-k="'+key+'"></button><button type="button" class="ghost" data-a="zera" data-k="'+key+'">Zerar</button></div>'}
     else if(p.livre){if(!T[key])T[key]={up:true,el:0,run:false};
@@ -846,7 +916,7 @@ function mostrar(){
 }
 function atualizar(){
   let v=parseFloat($('base').value);if(!(v>0))v=atual.base.v;
-  const k=v/atual.base.v;ls.set('base-'+atual.id,v);
+  const k=v/atual.base.v;ls.set('base-'+TID(),v);
   $('ings').innerHTML=ingHtml(atual,k);
   $('fQtd').value=Math.round(v);document.querySelector('.yield').classList.toggle('hide',!atual.rend);
   if(atual.rend){const rq=atual.rend.q*k,f=x=>atual.rend.int?br(Math.round(x)):frac(x),rt=f(rq)+(atual.rend.q2?' a '+f(atual.rend.q2*k):'');$('rend').textContent=rt;$('rendU').textContent=atual.rend.u;$('fRend').value=rt+' '+atual.rend.u}
@@ -878,7 +948,7 @@ function linhaCompra(it,k){
   return t+(it.opc?' (opcional)':'');
 }
 function montaCompras(){
-  if(comprasDe!==atual.id){jaTenho=new Set();comprasDe=atual.id}
+  if(comprasDe!==TID()){jaTenho=new Set();comprasDe=TID()}
   const k=fatorAtual();
   $('compraLista').innerHTML=itensCompra().map(it=>'<li><label><input type="checkbox" data-c="'+esc(it.key)+'"'+(jaTenho.has(it.key)?'':' checked')+'><span>'+esc(linhaCompra(it,k))+'</span></label></li>').join('');
   $('compraMsg').textContent='';
@@ -901,6 +971,7 @@ $('lista').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)loc
 $('pRec').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b)location.hash=b.dataset.id});
 $('voltar').addEventListener('click',()=>{location.hash='inicio'});
 $('base').addEventListener('input',()=>atual&&atualizar());
+$('vars').addEventListener('click',e=>{const b=e.target.closest('button[data-var]');if(!b||!atual)return;ls.set('var-'+atual.id,b.dataset.var);const y=window.scrollY;mostrar();window.scrollTo(0,y)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('base').value=b.dataset.v;atualizar()}});
 window.addEventListener('hashchange',mostrar);
 
@@ -944,7 +1015,7 @@ function timerHtml(p,key,pre){
   return '';
 }
 function czMostra(){
-  const n=atual.passos.length,p=atual.passos[cz],key=atual.id+'-'+cz;
+  const n=atual.passos.length,p=atual.passos[cz],key=TID()+'-'+cz;
   $('czEtapa').textContent='Etapa '+(cz+1)+' de '+n;
   $('czProg').style.width=((cz+1)/n*100)+'%';
   $('czTit').textContent=p.t;
@@ -1169,7 +1240,7 @@ $('fQuem').addEventListener('change',()=>{trocaQuem();if($('fQuem').value===CONV
 function quemFez(){const v=$('fQuem').value;if(v===CONVIDADO){const n=$('fConv').value.trim();return n?n.slice(0,28)+' (convidado)':''}return v}
 
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(!atual)return;
-  const reg={receita:atual.id,quem:quemFez(),ajudantes:ajEscolhidos().filter(a=>norm(a)!==norm(quemFez())).slice(0,2),data:$('fData').value,qtd:Number($('fQtd').value)||0,rend:$('fRend').value.trim().slice(0,40),obs:$('fObs').value.trim().slice(0,200)};
+  const reg={receita:atual.id,quem:quemFez(),ajudantes:ajEscolhidos().filter(a=>norm(a)!==norm(quemFez())).slice(0,2),data:$('fData').value,qtd:Number($('fQtd').value)||0,rend:$('fRend').value.trim().slice(0,40),obs:((atual.vars&&atual.vid!==atual.vars[0].id?'['+atual.vnome+'] ':'')+$('fObs').value.trim()).slice(0,200)};
   if(!reg.quem)return;if(FAMILIA.includes(reg.quem))ls.set('quem',reg.quem);$('salvar').disabled=true;$('msg').textContent='Anotando…';
   const {data,error}=await sb.from('registros').insert(reg).select().single();
   if(error){$('msg').textContent='Não deu para anotar agora ('+msgErro(error)+'). Tente de novo.';$('salvar').disabled=false;return}
