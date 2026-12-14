@@ -759,6 +759,40 @@ const R = [
    {t:'Cozinhar os charutos', d:'Acomode os charutos na panela, dentro do molho, e deixe cozinhar com a tampa entreaberta. O arroz cru cozinha dentro do recheio.', min:20, max:20},
    {t:'Servir', d:'Estão prontos! Sirva os charutos com bastante molho por cima.'}],
   dicas:['<b>Charutos bem fechados:</b> coloque na panela com a emenda virada para baixo, assim eles não abrem no cozimento.','<b>Arroz no ponto:</b> se o molho secar antes do arroz cozinhar, junte mais um pouco de água.','<b>Fonte:</b> @receitatodahora_ofc (vídeo).']},
+ {id:'torta-sardinha', autor:'da Rosangela', nome:'Torta de sardinha de liquidificador', desc:'Massa de liquidificador com recheio de sardinha, tomate e seleta · forma 25 × 35 × 6 cm',
+  base:{nome:'Farinha de trigo', u:'g', v:360, step:30, chips:[180,360,720]},
+  rend:{q:1, u:'forma(s) de 25 × 35 cm'},
+  baseNote:'360 g (≈ 3 xícaras) de farinha para a forma de 25 × 35 × 6 cm, a mesma dos bolos. O recheio acompanha a proporção: 4 latas de sardinha por forma. A Rosangela não mediu a farinha: o ponto certo é um creme grosso que escorre devagar da colher.',
+  grupos:[
+   {t:'Massa', itens:[
+     {q:3,u:'un',n:'ovos',s:'ovo'},
+     {q:500,u:'ml',n:'leite <span class="note">(ou água; com leite fica mais macia)</span>',eq:{q:2,u:'xic'}},
+     {q:150,u:'ml',n:'óleo de soja',eq:{q:0.6,u:'xic'}},
+     {q:1,u:'cc',n:'sal'},
+     {q:3,u:'cs',n:'queijo ralado <span class="note">(opcional, dá mais sabor)</span>'},
+     {q:360,u:'g',n:'farinha de trigo <span class="note">(ajuste até o ponto de creme grosso)</span>',eq:{q:3,u:'xic'}},
+     {q:1.5,u:'cs',n:'fermento químico em pó'}]},
+   {t:'Recheio', itens:[
+     {q:4,u:'lata',n:'sardinha em óleo, 124 g cada <span class="note">(escorrida)</span>'},
+     {q:4,u:'un',n:'tomates sem sementes, picados',s:'tomate sem sementes, picado'},
+     {q:1,u:'lata',n:'seleta de legumes, 269 g <span class="note">(escorrida)</span>'},
+     {q:1,u:'un',n:'cebolas médias picadas',s:'cebola média picada'},
+     {q:2,u:'un',n:'dentes de alho picados',s:'dente de alho picado'},
+     {q:1,u:'cs',n:'óleo ou azeite para refogar'},
+     {u:'gosto',n:'cheiro-verde picado'},
+     {u:'gosto',n:'pimenta-do-reino e orégano'},
+     {u:'gosto',n:'azeitonas picadas ou ovos cozidos <span class="note">(opcional)</span>'}]},
+   {t:'Por cima', itens:[
+     {u:'gosto',n:'queijo ralado e orégano <span class="note">(opcional)</span>'}]}],
+  passos:[
+   {t:'Preparar a forma', d:'Unte a forma com óleo e polvilhe farinha. Ligue o forno a 180 °C para ir esquentando.'},
+   {t:'Refogar o recheio', d:'Doure a cebola e o alho no óleo. Junte o tomate e refogue até murchar e secar um pouco a água. Desligue e misture a sardinha escorrida (amassada grosseiramente, tirando a espinha do meio se quiser), a seleta escorrida, o cheiro-verde, a pimenta e o orégano. Prove antes de pôr sal: a sardinha já é salgada. Deixe amornar.', min:8, max:10},
+   {t:'Bater a massa', d:'No liquidificador, bata os ovos, o leite, o óleo, o sal e o queijo ralado. Junte a farinha aos poucos, batendo, até virar um creme grosso que escorre devagar da colher. Se ficar muito ralo, ponha mais farinha, uma colher de cada vez.'},
+   {t:'Fermento', d:'Desligue o liquidificador, junte o fermento e misture com uma colher (ou dê só um pulso rápido).'},
+   {t:'Montar', d:'Despeje metade da massa na forma e espalhe o recheio por cima, sem encostar nas bordas. Cubra com o resto da massa, espalhando até fechar tudo. Se quiser, polvilhe queijo ralado e orégano.'},
+   {t:'Assar', d:'Asse a 180 °C até dourar por cima e o palito sair limpo da parte da massa. Na forma funda, a parte de baixo leva mais tempo: confira pelo centro.', min:40, max:50},
+   {t:'Descansar', d:'Deixe descansar fora do forno antes de cortar, para firmar e não desmanchar.', min:10, max:15}],
+  dicas:['<b>Recheio sem água:</b> escorra bem a sardinha e a seleta e tire as sementes do tomate. Recheio molhado deixa a massa crua no meio.','<b>Recheio morno:</b> se o recheio estiver muito quente, a massa de cima afunda.','<b>Fermento:</b> a receita original usava 2 colheres de fermento; com 3 xícaras de farinha, 1½ já basta. Fermento demais deixa gosto amargo e a torta murcha depois de sair do forno.','<b>Mais sabor:</b> dá para trocar 2 colheres do óleo da massa pelo óleo da lata de sardinha.']},
  {id:'yuri', autor:'do Yuri', nome:'Receita do Yuri', desc:'Ainda vamos escolher qual'},
  {id:'pablo', autor:'do Pablo', nome:'Receita do Pablo', desc:'Ainda vamos escolher qual'}
 ];
@@ -810,7 +844,7 @@ function capa(r){
   return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
 }
 /* categorias para os filtros */
-const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces','charuto-repolho':'salgados'};
+const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces','charuto-repolho':'salgados','torta-sardinha':'salgados'};
 const CATS=[['','Todas'],['paes','Pães e massas'],['doces','Bolos e doces'],['salgados','Pratos salgados']];
 let filtro='',termo='';
 const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
