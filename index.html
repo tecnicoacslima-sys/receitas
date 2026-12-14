@@ -1105,7 +1105,7 @@ function slot(x,kind,rot){
   return '<label class="ph add">+ '+rot+'<input type="file" accept="image/*" hidden data-add="'+esc(x._id)+'" data-kind="'+kind+'"></label>';
 }
 function linha(x,comReceita){
-  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div>'+linkPessoa(x.quem,'who')+''+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+comAjuda(x)+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'</div>'+(admin?'<button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button>':'')+'</li>';
+  return '<li class="mem"><div class="fotos">'+slot(x,'fotoPreparo','Preparo')+slot(x,'fotoPronto','Pronto')+'</div><div>'+linkPessoa(x.quem,'who')+''+(comReceita?' fez <b>'+esc(nomeR(x.receita))+'</b>':'')+comAjuda(x)+'<div class="meta">'+dataBR(x.data)+' · '+esc(br(Number(x.qtd)||0))+' g'+(x.rend?' · rendeu '+esc(x.rend):'')+'</div>'+(x.obs?'<div class="meta">'+esc(x.obs)+'</div>':'')+'<button type="button" class="ghost ajEd" data-aj="'+esc(x._id)+'" style="margin-top:6px;font-size:14px;min-height:34px;padding:4px 10px">'+(x.ajudantes.length?'Trocar ajudantes':'+ Ajudantes')+'</button><div class="ajBox hide"></div></div>'+(admin?'<button type="button" class="ghost del" data-del="'+esc(x._id)+'">Apagar</button>':'')+'</li>';
 }
 function renderHist(){
   const st=modo==='carregando'?'Carregando o histórico…':modo==='erro'?'Não foi possível abrir o histórico agora. Verifique a internet e recarregue a página.':'';
@@ -1309,6 +1309,24 @@ document.addEventListener('change',async e=>{const inp=e.target.closest('input[d
   const lab=inp.closest('label');lab.firstChild.textContent='Enviando…';
   try{const p=await sobe(inp.files[0]);const {error}=await sb.from('registros').update({[COL[inp.dataset.kind]]:p}).eq('id',inp.dataset.add);if(error)throw error;carregaHist()}
   catch(er){lab.firstChild.textContent='Falhou ('+msgErro(er)+')'}});
+/* editar ajudantes de um registro já anotado */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-aj]');
+  if(b){const x=REG.find(r=>r._id===b.dataset.aj);if(!x)return;const box=b.nextElementSibling;
+    if(!box.classList.contains('hide')){box.classList.add('hide');return}
+    const ja=x.ajudantes.map(nomeCerto);
+    box.innerHTML='<div class="ajChips" style="margin-top:8px">'+FAMILIA.filter(n=>norm(n)!==norm(x.quem)).map(n=>'<label><input type="checkbox" value="'+esc(n)+'"'+(ja.includes(n)?' checked':'')+'>'+esc(n)+'</label>').join('')+'</div><div class="note">Até 2 ajudantes.</div><button type="button" class="btn2 ajSalva" style="margin-top:6px;min-height:36px">Salvar ajudantes</button> <span class="note ajMsg2"></span>';
+    box.dataset.id=x._id;box.dataset.conv=JSON.stringify(x.ajudantes.filter(a=>!FAMILIA.includes(nomeCerto(a))));
+    box.classList.remove('hide');return}
+  const s=e.target.closest('.ajSalva');if(!s)return;
+  const box=s.closest('.ajBox'),msg=box.querySelector('.ajMsg2');
+  const marc=[...box.querySelectorAll('input:checked')].map(i=>i.value);
+  const lista=[...marc,...JSON.parse(box.dataset.conv||'[]')];
+  if(lista.length>2){msg.textContent='Escolha no máximo 2.';return}
+  s.disabled=true;msg.textContent='Salvando…';
+  const {data,error}=await sb.from('registros').update({ajudantes:lista}).eq('id',box.dataset.id).select('id');
+  if(error||!data||!data.length){s.disabled=false;msg.textContent='Não deu ('+(error?msgErro(error):'sem permissão')+')';return}
+  carregaHist()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-big]');if(!b)return;const lb=$('lb');lb.querySelector('img').src=b.dataset.big;lb.classList.remove('hide')});
 $('lb').addEventListener('click',()=>$('lb').classList.add('hide'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.add('hide')});
