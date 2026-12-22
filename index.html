@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fffaf3,#1a130f);--ink:light-dark(#2b1a10,#f6ead9);--soft:light-dark(#6d5646,#c9b39d);
@@ -1389,10 +1389,14 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();
   $('lSenha').value='';
 });
 $('sair').addEventListener('click',async()=>{if(!confirm('Sair deste aparelho? Vai precisar digitar a senha da família de novo.'))return;await sb.auth.signOut()});
+/* Sessão guardada no aparelho: as receitas abrem na hora, sem esperar o servidor de login responder */
+const CH_SESSAO='sb-'+new URL(SB_URL).hostname.split('.')[0]+'-auth-token';
+const temSessao=()=>{try{return !!localStorage.getItem(CH_SESSAO)}catch(e){return false}};
 const ehAdmin=s=>!!(s&&s.user&&s.user.email&&s.user.email.toLowerCase()!==EMAIL_FAMILIA);
 sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
-  const antes=logado;logado=!!session;admin=ehAdmin(session);
-  if(logado&&!antes){modo='carregando';mostrar();carregaHist()}
+  const antes=logado;logado=!!session||temSessao();
+  if(session)admin=ehAdmin(session);else if(!logado)admin=false;
+  if(session&&(!antes||modo!=='ok')){if(!antes){modo='carregando';mostrar()}carregaHist()}
   else if(!logado){REG=[];mostrar()}
 },0)});
 
@@ -1402,7 +1406,12 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInsta
 window.addEventListener('appinstalled',()=>{pedidoInstalar=null;$('instalar').classList.add('hide')});
 $('instalar').addEventListener('click',async()=>{if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice.catch(()=>{});pedidoInstalar=null;$('instalar').classList.add('hide')});
 lista();
-sb.auth.getSession().then(({data})=>{logado=!!(data&&data.session);admin=ehAdmin(data&&data.session);mostrar();if(logado)carregaHist()});
+logado=temSessao();mostrar();
+sb.auth.getSession().catch(()=>({data:null})).then(({data})=>{
+  const ses=data&&data.session,antes=logado;logado=!!ses||temSessao();admin=ehAdmin(ses);
+  if(logado!==antes)mostrar();
+  if(ses){$('quemEntrou').textContent=admin?'Você entrou como administrador.':'Você entrou com a senha da família.';carregaHist()}
+  else if(logado){modo='erro';renderHist()}});
 }
 </script>
 </body>
