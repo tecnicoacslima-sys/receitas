@@ -793,6 +793,47 @@ const R = [
    {t:'Assar', d:'Asse a 180 °C até dourar por cima e o palito sair limpo da parte da massa. Na forma funda, a parte de baixo leva mais tempo: confira pelo centro.', min:40, max:50},
    {t:'Descansar', d:'Deixe descansar fora do forno antes de cortar, para firmar e não desmanchar.', min:10, max:15}],
   dicas:['<b>Recheio sem água:</b> escorra bem a sardinha e a seleta e tire as sementes do tomate. Recheio molhado deixa a massa crua no meio.','<b>Recheio morno:</b> se o recheio estiver muito quente, a massa de cima afunda.','<b>Fermento:</b> a receita original usava 2 colheres de fermento; com 3 xícaras de farinha, 1½ já basta. Fermento demais deixa gosto amargo e a torta murcha depois de sair do forno.','<b>Mais sabor:</b> dá para trocar 2 colheres do óleo da massa pelo óleo da lata de sardinha.']},
+ {id:'bolo-gelado-abacaxi', autor:'da Rosangela', nome:'Bolo gelado de abacaxi', desc:'Massa fofa, recheio de abacaxi, creme e chantilly · forma 32 × 24 × 6 cm',
+  base:{nome:'Farinha de trigo da massa', u:'g', v:240, step:30, chips:[{v:240,l:'Forma 32 × 24 cm'},{v:270,l:'Forma 25 × 35 cm'},{v:480,l:'Duas formas 32 × 24 cm'}]},
+  rend:{q:768, u:'cm² de forma', int:true},
+  baseNote:'240 g (≈ 2 xícaras) de farinha para a forma de 32 × 24 × 6 cm. Na forma de 25 × 35 cm, um pouco maior, use 270 g. Recheio, creme e calda acompanham a mesma proporção.',
+  grupos:[
+   {t:'Massa', itens:[
+     {q:4,u:'un',n:'gemas',s:'gema'},
+     {q:4,u:'un',n:'claras em neve',s:'clara em neve'},
+     {q:120,u:'ml',n:'água morna ou leite morno',eq:{q:0.5,u:'xic'}},
+     {q:300,u:'g',n:'açúcar',eq:{q:1.5,u:'xic'}},
+     {q:240,u:'g',n:'farinha de trigo',eq:{q:2,u:'xic'}},
+     {q:0.5,u:'cs',n:'fermento químico em pó'}]},
+   {t:'Recheio de abacaxi', itens:[
+     {q:4,u:'xic',n:'abacaxi descascado e picado <span class="note">(cerca de ½ abacaxi grande para uma forma)</span>'},
+     {q:60,u:'ml',n:'água <span class="note">(¼ de copo de requeijão para uma forma)</span>'},
+     {q:100,u:'g',n:'açúcar <span class="note">(½ copo de requeijão para uma forma)</span>'}]},
+   {t:'Creme', itens:[
+     {q:250,u:'ml',n:'leite'},
+     {q:0.5,u:'lata',n:'leite condensado'},
+     {q:2,u:'un',n:'gemas peneiradas',s:'gema peneirada'},
+     {q:1,u:'cs',n:'amido de milho'}]},
+   {t:'Calda', itens:[
+     {q:120,u:'ml',n:'leite de coco',eq:{q:0.5,u:'xic'}},
+     {q:120,u:'ml',n:'leite',eq:{q:0.5,u:'xic'}},
+     {q:0.5,u:'cs',n:'açúcar'}]},
+   {t:'Montagem e decoração', itens:[
+     {q:500,u:'ml',n:'creme para chantilly, medido antes de bater <span class="note">(quantidade sugerida)</span>'},
+     {u:'gosto',n:'coco ralado'}]}],
+  passos:[
+   {t:'Preparar', d:'Unte a forma com manteiga e polvilhe farinha. Ligue o forno a 180 °C. Separe as gemas das claras.'},
+   {t:'Bater as gemas', d:'Bata as gemas com a água (ou o leite) morna.', min:5, max:5},
+   {t:'Juntar o açúcar', d:'Adicione o açúcar e continue batendo até virar um creme claro e fofo.', min:15, max:15},
+   {t:'Farinha e claras', d:'Peneire a farinha com o fermento e incorpore às gemas, mexendo delicadamente. Bata as claras em neve e junte à massa com movimentos suaves, para não perder o ar.'},
+   {t:'Assar', d:'Despeje na forma e asse a 180 °C até o palito sair limpo. Deixe esfriar bem antes de cortar.', min:35, max:45},
+   {t:'Recheio de abacaxi', d:'Bata no liquidificador o abacaxi, a água e o açúcar. Leve à panela em fogo médio, mexendo até ficar cremoso e dourado. Deixe esfriar.'},
+   {t:'Creme', d:'Numa panela, misture o leite, o leite condensado, as gemas e o amido até dissolver. Cozinhe em fogo baixo, mexendo sempre, até engrossar. Deixe esfriar.'},
+   {t:'Calda e chantilly', d:'Misture o leite de coco, o leite e o açúcar. Bata o chantilly e deixe na geladeira até a hora de montar.'},
+   {t:'Montagem', d:'Corte o bolo frio ao meio na horizontal. Forre a forma com papel-alumínio, deixando sobrar nas bordas. Monte nesta ordem: 1) uma camada de chantilly; 2) metade do bolo; 3) metade da calda; 4) todo o recheio de abacaxi; 5) todo o creme; 6) a outra metade do bolo; 7) o resto da calda; 8) chantilly e coco ralado.'},
+   {t:'Gelar', d:'Cubra com papel-alumínio e leve ao freezer por 4 horas. Se preferir a geladeira, deixe pelo menos 6 horas.', min:240, max:240},
+   {t:'Servir', d:'Desenforme puxando pelo papel-alumínio, corte em quadrados e sirva gelado.'}],
+  dicas:['<b>Ovos:</b> para uma forma são 6 gemas (4 na massa e 2 no creme) e 4 claras. Sobram 2 claras.','<b>Tudo frio na montagem:</b> bolo, recheio ou creme ainda quentes derretem o chantilly.','<b>Chantilly:</b> a receita original não diz a quantidade. 500 ml é uma sugestão para a camada de baixo e a cobertura; ajuste ao seu gosto.']},
  {id:'yuri', autor:'do Yuri', nome:'Receita do Yuri', desc:'Ainda vamos escolher qual'},
  {id:'pablo', autor:'do Pablo', nome:'Receita do Pablo', desc:'Ainda vamos escolher qual'}
 ];
@@ -844,7 +885,7 @@ function capa(r){
   return '<span class="capa vazia" aria-hidden="true">'+esc(r.nome.charAt(0))+'</span>';
 }
 /* categorias para os filtros */
-const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces','charuto-repolho':'salgados','torta-sardinha':'salgados'};
+const CAT={pao:'paes',panetone:'paes',pizza:'paes',cuca:'doces','bolo-simples':'doces','bolo-chocolate':'doces',chico:'doces','pe-de-moleque':'doces',bolacha:'doces','mochi-creme':'doces','mochi-morango':'doces','charuto-repolho':'salgados','torta-sardinha':'salgados','bolo-gelado-abacaxi':'doces'};
 const CATS=[['','Todas'],['paes','Pães e massas'],['doces','Bolos e doces'],['salgados','Pratos salgados']];
 let filtro='',termo='';
 const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
